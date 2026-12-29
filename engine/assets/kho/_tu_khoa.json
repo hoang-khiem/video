@@ -3631,5 +3631,12 @@
    "đĩa đồ ăn"
   ],
   "may_ve": 1
+ },
+ "ve_canh_phong_an": {
+  "ten": "Phòng ăn",
+  "tu_khoa": [
+   "phòng ăn"
+  ],
+  "may_ve": 1
  }
 }
