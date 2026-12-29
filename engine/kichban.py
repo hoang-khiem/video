@@ -3,14 +3,14 @@
 
 Kịch bản (mỗi Ô cách nhau 1 dòng trống):
 
-    TIÊU ĐỀ: TOPIK 4 khỏi chứng minh tài chính?
-    NGUỒN: Bộ Tư pháp Hàn Quốc (moj.go.kr), thông báo 7/10/2026
+    TIÊU ĐỀ: 3 thói quen giúp học hiệu quả hơn
+    NGUỒN: Tài liệu học tập – tóm tắt lại
 
-    TOPIK 4 | khỏi chứng minh tiền?
-    Có TOPIK cấp bốn, sắp không cần chứng minh tài chính khi xin visa du học Hàn?
+    3 thói quen | học nhẹ hơn
+    Hôm nay chia sẻ 3 thói quen giúp việc học nhẹ nhàng hơn.
 
-    1. Miễn chứng minh | tài chính
-    Một: người có TOPIK cấp bốn được miễn chứng minh tài chính khi xin visa.
+    1. Học theo khung giờ | 25 phút nghỉ 5
+    Một: chia thời gian thành từng khung ngắn, tập trung rồi nghỉ rõ ràng.
 
 Dòng đầu của Ô = chữ viết lên bảng ("chữ to | chữ nhỏ"). Các dòng sau = lời đọc.
 Thêm @ten_hinh để tự chọn hình, @logo cho Ô kết (logo + lời kêu gọi).
