@@ -17,7 +17,7 @@ Có TOPIK cấp bốn, sắp không cần chứng minh tài chính khi xin visa 
 Một: người có TOPIK cấp bốn được miễn chứng minh tài chính khi xin visa du học.
 
 Bạn có TOPIK cấp mấy? | Comment hoặc inbox nhé! @logo
-Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc inbox Du Học Hải Dương để được tư vấn lộ trình.
+Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc inbox để được tư vấn lộ trình.
 ```
 
 - Dòng đầu của Ô: chữ viết lên bảng, `chữ to | chữ nhỏ`. Chữ to tối đa khoảng 18 ký tự.
@@ -29,7 +29,7 @@ Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc inbox Du Học Hải Dư
 
 **Nội dung chuẩn quyết định video đẹp.** Trên trang web có nút "Chép câu lệnh" để nhờ ChatGPT / Gemini viết kịch bản đúng định dạng, chỉ dùng thông tin chính thức và có ghi nguồn.
 
-## Kể chuyện – phim người que (kênh Bùi Văn Bắc · Chuyện du học)
+## Kể chuyện – phim người que
 
 Trang riêng: `/ke-chuyen`. Dán kịch bản, xem trước ngay trên máy, bấm **Tạo video có giọng đọc**.
 
@@ -69,15 +69,6 @@ Cảnh ẩn dụ (`ADU` trong `may_dien.js`): `ĐÁ RƠI` + `HẤT ĐÁ`, `LỊC
 - **Nơi chưa có hình** thì máy vẽ tạm bằng `VE_TAM`. Tải hình lên ở mục "Kho nền cho phim" là tự thay. Nơi tự thêm ghi trong `nen/_them.json`.
 - Câu lệnh nhờ ChatGPT vẽ nền: `ke_chuyen/CAU_LENH_NEN.txt`. Kịch bản mẫu: `ke_chuyen/MAU_PHIM.txt`.
 - Thêm động tác: một dòng trong `HANH` (từ gọi) và một dòng trong `HD` (tư thế); đồ đạc đi kèm vẽ ở `doSau` hoặc `doSan`.
-
-## Phim Hay – phim hoạt hình 2D (trang `/phim-hay`)
-
-Dán kịch bản kiểu `Mẹ (cười): Con ăn cơm chưa?`, chọn giọng VieNeu miền Bắc cho từng vai, bấm **Dựng phim**. Máy dựng của GitHub chạy khoảng 3–10 phút rồi trả MP4 dọc, ngang hoặc cả hai.
-
-- Máy dựng nằm ở kho `kenhgt247/Phim-hay` (thư mục `phim3`), nhánh ghi ở `PH_REF` trong `web/wrangler.toml`.
-- `.github/workflows/phim-hay.yml` tải kho Phim-hay, dựng bằng `phim3/chay_web.py`, đưa video lên Releases với nhãn `ph-<mã>`.
-- Nhân vật thêm trên trang (ảnh lưới 3×3 + điểm miệng, mắt) lưu ở `phim_hay/nhan_vat/` của kho này; nền trắng được xóa lúc dựng.
-- Dùng chung mật khẩu, mã GitHub và Cloudflare với trang Vẽ Tay, không cần cài thêm gì.
 
 ## Anime: đồ cầm tay, kính và bản vẽ thêm
 Viết trong ngoặc sau tên nhân vật: `Nam (cười, cầm bó hoa): ...`, `(đọc sách)`, `(kéo vali)`, `(đưa tiền)`, `(giơ cao bằng khen)`, `(đeo kính)`, `(bỏ kính)`, `(cất đồ)`. Trong một cảnh, đồ ở nguyên trên tay tới khi đổi món hoặc "cất đồ"; kính đeo tới hết phim hoặc tới khi "bỏ kính".
