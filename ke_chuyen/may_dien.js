@@ -1,4 +1,4 @@
-/* MÁY DIỄN NGƯỜI QUE – Chuyện du học.
+/* MÁY DIỄN NGƯỜI QUE.
    Một file dùng chung cho máy dựng video (GitHub) và xem trước trên trang web.
    KC.parse(chữ) -> kịch bản; KC.build(kịch bản, độ dài lời) -> dòng thời gian; KC.draw(g, dòng thời gian, giây). */
 (function () {
@@ -425,7 +425,7 @@ function parse(src) {
     new Set(kb.canh.flatMap(c => c.y.map(y => y.khung)).filter(B => B && B.kieu === 'hoadon')).forEach(B => { const q = B.d.findIndex(r => r.dam); if (q < 1) return; const v = B.d.slice(0, q).map(r => so(r.b)), chot = so(B.d[q].b); if (chot == null || v.includes(null)) return; const tong = v.reduce((x, y) => x + y, 0); if (tong !== chot) kb.bao.push(`Hóa đơn "${B.ten}" tính chưa khớp: cộng trừ ra ${viet(tong)} nhưng dòng "${B.d[q].a}" ghi ${B.d[q].b}. Hãy xem lại số.`); }); }
   kb.chinh = chinh; kb.toi = /(^|[^\p{L}])tôi(?![\p{L}])/iu.test(kb.canh.flatMap(c => c.y.filter(y => y.loai === 'ke').map(y => y.loi)).join(' '));
   if (!kb.ke) kb.ke = kb.toi ? kb.vai[chinh].giong : 'Thiện Minh';
-  if (!kb.ten) kb.ten = 'Chuyện du học';
+  if (!kb.ten) kb.ten = 'Chuyện đời thường';
   if (!kb.nhac) kb.nhac = /buồn|khóc|mẹ|nhớ|nợ/i.test(tatCa) ? 'tram_lang' : 'nhe_nhang';
   let truoc = null;
   kb.canh.forEach((c, i) => {
@@ -891,7 +891,7 @@ function draw(ctx, tl, t, env, ngang) { // env(t) 0..1: độ to của giọng
 /* ================= NÉT QUE (kiểu chính của kênh) ================= */
 // Nền phẳng, người que mảnh, lời kể nằm dưới khung. Khung giải thích và mảng miếng là trung tâm.
 let QY = 300, QH = 1140, QW = 1080, QF = 1920, QM = 540, NG = 0; // khung hình; bản ngang đổi các số này
-let CHE = 'duhoc', SKC = 0, SK = 0, CP = 0; // SKC: chế độ Sân khấu ẩn dụ (nền tối, nhãn trên đầu) // chế độ: duhoc (TikTok chuyện du học) hoặc yt (YouTube chuyện đời, hai con chó)
+let CHE = 'duhoc', SKC = 0, SK = 0, CP = 0; // SKC: chế độ Sân khấu ẩn dụ (nền tối, nhãn trên đầu) // chế độ: duhoc (TikTok dọc, mặc định) hoặc yt (YouTube chuyện đời, hai con chó)
 let NHAN = 'huy'; // nhãn kênh ở bản dọc: huy (huy hiệu nhỏ + màn kết thương hiệu, mặc định), cuoi (chỉ màn kết), cu (dòng tên kênh cũ), tren, goc
 const ZQ = 1.12; // bản dọc: quay gần hơn để người que to hơn trên điện thoại
 const datKhung = n => { NG = n ? 1 : 0; [QY, QH, QW, QF] = NG ? [92, 820, 1920, 1080] : [300, 1140, 1080, 1920]; QM = QW / 2; };
@@ -1673,12 +1673,12 @@ function baiDang(kb, kenh, chuong) { // chuong: [{t, so, ten}] lấy từ video 
   const D = kb.dang || {}, ke = kb.canh.flatMap(c => c.y).filter(y => y.loi), tat = ke.map(y => y.loi).join(' '), x = tat.toLowerCase() + ' ' + kb.canh.map(c => NEN[c.nen].ten).join(' ').toLowerCase(), nha = /(^|\s)(mẹ|bố)(\s|,|\.|$)/.test(x);
   const cau = y => y.loai === 'noi' || y.doc ? `${y.ai || y.doc}: “${y.loi}”` : y.loi, mo = ke.slice(0, 3).map(cau), hay = ke.filter(y => y.loai === 'noi').map(cau), giua = hay[Math.floor(hay.length * .6)] || '', that = kb.that ? 'Dựa trên chuyện thật, tên nhân vật đã thay đổi.' : 'Nhân vật và câu chuyện được hư cấu từ những tình huống đời thường.';
   const hoi = /con ổn|vẫn ổn|đừng lo/.test(x) ? 'Bạn đã bao giờ nói “con ổn” với bố mẹ, trong khi không hề ổn chưa?' : /nợ|vay|chi phí|khoản/.test(x) ? 'Ngày bạn đi du học, gia đình đã phải xoay tiền thế nào?' : /xin việc|rửa bát|làm thêm|xưởng/.test(x) ? 'Công việc làm thêm đầu tiên của bạn là gì?' : nha ? 'Câu nào của bố mẹ bạn nhớ mãi đến giờ?' : 'Bạn đã từng trải qua chuyện giống vậy chưa?';
-  const coCho = Object.values(kb.vai || {}).some(v => DANG[v.dang] && DANG[v.dang].cho), yt_ = CHE === 'yt', the = yt_ ? (coCho ? ['#ocailangnay', '#chuyenlang', '#chuyendoi'] : ['#chuyendoi', '#chuyencuocsong']) : ['#chuyenduhoc', '#duhocsinh']; if (/đài loan|sang đài|đài bắc/.test(x)) the.push(yt_ ? '#dailoan' : '#duhocdailoan'); if (/nhật/.test(x)) the.push(yt_ ? '#nhatban' : '#duhocnhatban'); if (/hàn quốc|sang hàn/.test(x)) the.push(yt_ ? '#hanquoc' : '#duhochanquoc'); if (nha) the.push('#giadinh'); if (/làm thêm|xin việc|rửa bát/.test(x)) the.push('#lamthem'); the.push('#nguoique'); const ten = kb.ten;
+  const coCho = Object.values(kb.vai || {}).some(v => DANG[v.dang] && DANG[v.dang].cho), yt_ = CHE === 'yt', the = yt_ ? (coCho ? ['#ocailangnay', '#chuyenlang', '#chuyendoi'] : ['#chuyendoi', '#chuyencuocsong']) : ['#chuyenlong']; if (/đài loan|sang đài|đài bắc/.test(x)) the.push(yt_ ? '#dailoan' : '#duhocdailoan'); if (/nhật/.test(x)) the.push(yt_ ? '#nhatban' : '#duhocnhatban'); if (/hàn quốc|sang hàn/.test(x)) the.push(yt_ ? '#hanquoc' : '#duhochanquoc'); if (nha) the.push('#giadinh'); if (/làm thêm|xin việc|rửa bát/.test(x)) the.push('#lamthem'); the.push('#nguoique'); const ten = kb.ten;
   const hoiYt = CHE === 'yt' ? (/nước ngoài|đài loan|nhật|hàn|xuất khẩu|đi làm xa/.test(x) ? 'Làng bạn có ai đi nước ngoài không, giờ họ thế nào?' : 'Làng bạn có chuyện nào giống vậy không?') : hoi;
   const fb = `${ten.toUpperCase()}\n\n${mo.join('\n\n')}\n\n…\n\n${giua && !mo.includes(giua) ? giua + '\n\n' : ''}Phần còn lại, mời bạn xem trong video.\n\n${hoiYt} Kể cho mình nghe dưới bình luận nhé.\n\n${that}\n${kenh || ''}\n\n${the.join(' ')}`.replace(/\n{3,}/g, '\n\n');
   const gio = x => { x = Math.floor(x); const h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, z = String(x % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${z}` : `${m}:${z}`; };
   const ch = (chuong || []).filter(c => c && c.ten), moc = ch.length >= 2 ? `CHƯƠNG:\n${ch[0].t > 9 ? '0:00 Mở đầu\n' : ''}${ch.map((c, i) => `${gio(i === 0 && c.t <= 9 ? 0 : c.t)} Phần ${c.so}: ${c.ten}`).join('\n')}\n\n` : '';
-  const tt = `${ten}. ${hoiYt} ${[...the].slice(0, 5).join(' ')}`, td = CHE === 'yt' ? ten : `${ten} | Chuyện du học`, yt = CHE === 'yt'
+  const tt = `${ten}. ${hoiYt} ${[...the].slice(0, 5).join(' ')}`, td = ten, yt = CHE === 'yt'
     ? `TIÊU ĐỀ: ${td}\n\n${mo.slice(0, 2).join(' ')}\n\n${hoiYt}\n\n${coCho ? 'Hai con chó đầu ngõ kể chuyện làng. ' : ''}Đăng ký kênh để nghe chuyện tiếp theo.\n\n${moc}${that}\n\n${the.join(' ')}`
     : `TIÊU ĐỀ: ${td}\n\n${mo.slice(0, 2).join(' ')}\n\n${hoi}\n\nMỗi tập là một câu chuyện đời du học, kể bằng người que. Đăng ký kênh để nghe chuyện tiếp theo.\n\n${that}\n\n${the.join(' ')} #shorts`;
   return { fb: D.fb || fb, tt: D.tt || tt, yt: D.yt ? (moc && !/\b0:00\b/.test(D.yt) ? D.yt.replace(/\n*(#\S+(?:\s+#\S+)*)\s*$/, m => '\n\n' + moc.trim() + m) : D.yt) : yt, ghim: D.ghim || hoiYt, tuAI: !!(D.fb || D.tt || D.yt) }; }
