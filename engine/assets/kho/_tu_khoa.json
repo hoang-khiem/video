@@ -3631,20 +3631,5 @@
    "đĩa đồ ăn"
   ],
   "may_ve": 1
- },
- "ve_canh_phong_an": {
-  "ten": "Phòng ăn",
-  "tu_khoa": [
-   "phòng ăn"
-  ],
-  "may_ve": 1
- },
- "ve_dong_ho_vjjl_banh_mi": {
-  "ten": "đồng hồ và bánh mì",
-  "tu_khoa": [
-   "đồng hồ",
-   "bánh mì"
-  ],
-  "may_ve": 1
  }
 }
