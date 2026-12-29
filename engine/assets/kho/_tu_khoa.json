@@ -3608,5 +3608,12 @@
    "đồng hồ"
   ],
   "may_ve": 1
+ },
+ "ve_bang_khen": {
+  "ten": "bằng khen",
+  "tu_khoa": [
+   "bằng khen"
+  ],
+  "may_ve": 1
  }
 }
