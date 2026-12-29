@@ -11,9 +11,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vẽ Tay">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#2046aa">
+<meta name="theme-color" content="#2563eb">
 <style>
-  :root { --blue:#2046aa; --red:#ce282c; --or:#ec7c16; --ink:#262422; --paper:#f7f3e9; --line:#e2dccf; }
+  :root { --blue:#2563eb; --red:#dc2626; --or:#0ea5e9; --ink:#0f172a; --paper:#f4f8fc; --line:#e2e8f0; --the:#fff; --phu:#64748b; --lab:#f1f5f9; --nhat:#eff6ff; --bong:0 1px 2px rgba(15,23,42,.04),0 4px 10px -4px rgba(15,23,42,.06),0 16px 40px -20px rgba(15,23,42,.12); }
+  html[data-theme=dark] { --blue:#3b82f6; --red:#f87171; --or:#38bdf8; --ink:#e2e8f0; --paper:#090d16; --line:rgba(148,163,184,.16); --the:#111c33; --phu:#94a3b8; --lab:#16233d; --nhat:rgba(56,189,248,.12); --bong:0 1px 0 rgba(255,255,255,.04) inset,0 16px 40px -20px rgba(0,0,0,.7); }
   * { box-sizing: border-box; }
   html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
   main, .card { overflow-wrap: anywhere; }
@@ -24,71 +25,76 @@
   header nav { flex-wrap: wrap; justify-content: flex-end; }
   @media (max-width: 420px) { header b { font-size: 16px; } nav button { padding: 6px 8px; font-size: 13px; } .btn { font-size: 15px; padding: 11px 13px; } }
   body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
-  header { background:#fff; border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
+  header { background:var(--the); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
   header b { color: var(--blue); font-size:18px; }
   nav { display:flex; gap:6px; margin-left:auto; }
-  nav button { border:0; background:none; padding:8px 10px; border-radius:8px; font-size:14px; color:#555; }
+  nav button { border:0; background:none; padding:8px 10px; border-radius:8px; font-size:14px; color:var(--phu); }
   nav button.on { background: var(--blue); color:#fff; }
   main { max-width: 760px; margin: 0 auto; padding: 14px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; }
-  h2 { font-size:17px; margin:0 0 10px; }
+  .card { background:var(--the); background-image:radial-gradient(560px 180px at 18% -8%,rgba(59,130,246,.07),transparent 60%); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:var(--bong); }
+  html[data-theme=dark] .card { background-image:radial-gradient(560px 180px at 18% -8%,rgba(56,189,248,.06),transparent 60%); }
+  h2 { font-size:18px; letter-spacing:-.015em; margin:0 0 10px; }
   h2 span { display:inline-block; width:26px; height:26px; border-radius:50%; background:var(--or); color:#fff; text-align:center; line-height:26px; font-size:14px; margin-right:6px; }
-  label { font-size:13px; color:#666; display:block; margin:10px 0 4px; }
-  input[type=text], input[type=password], textarea, select { width:100%; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:10px; background:#fffdf8; font-family: inherit; }
+  label { font-size:13px; color:var(--phu); display:block; margin:10px 0 4px; }
+  input[type=text], input[type=password], textarea, select { width:100%; font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--the); font-family: inherit; transition:border-color .15s,box-shadow .15s; }
+  input[type=text]:focus, input[type=password]:focus, textarea:focus, select:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px var(--nhat); }
   textarea { min-height: 120px; resize: vertical; }
   #script { min-height: 300px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; }
   .row { display:flex; gap:8px; flex-wrap:wrap; }
-  .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:14px; }
-  .chip.on { border-color:var(--blue); background:#e8eeff; color:var(--blue); font-weight:600; }
-  .btn { border:0; border-radius:10px; padding:12px 16px; font-size:16px; font-weight:600; background:var(--blue); color:#fff; }
+  .chip { border:1px solid var(--line); background:var(--the); border-radius:999px; padding:8px 14px; font-size:14px; }
+  .chip.on { border-color:var(--blue); background:var(--nhat); color:var(--blue); font-weight:600; }
+  .btn { border:0; border-radius:10px; padding:12px 16px; font-size:16px; font-weight:600; background:linear-gradient(135deg,var(--blue),#0ea5e9); color:#fff; box-shadow:0 8px 20px -10px rgba(37,99,235,.55); }
   a.btn { text-decoration: none; display: inline-block; }
-  .btn.or { background: var(--or); } .btn.ghost { background:#fff; color:var(--blue); border:1px solid var(--blue); }
+  .btn.or { background: var(--or); } .btn.ghost { background:var(--the); color:var(--blue); border:1px solid var(--blue); }
   .btn:disabled { opacity:.5; }
-  .muted { color:#777; font-size:13px; }
+  .muted { color:var(--phu); font-size:13px; }
   .warn { background:#fff4e5; border:1px solid #f5c98f; color:#8a4b00; border-radius:10px; padding:8px 10px; font-size:13px; margin-top:8px; }
   .ok { background:#eaf6ea; border:1px solid #a8d5a8; color:#20602a; border-radius:10px; padding:8px 10px; font-size:13px; margin-top:8px; }
   .cells { display:grid; grid-template-columns: 1fr; gap:8px; margin-top:10px; }
-  .cell { display:flex; gap:10px; border:1px solid var(--line); border-radius:12px; padding:8px; background:#fffdf8; }
-  .cell img { width:92px; height:70px; object-fit:contain; background:#fff; border-radius:8px; flex:none; }
+  .cell { display:flex; gap:10px; border:1px solid var(--line); border-radius:12px; padding:8px; background:var(--lab); }
+  .cell img { width:92px; height:70px; object-fit:contain; background:var(--the); border-radius:8px; flex:none; }
   .mayo { border:1.5px solid #f0c9a0; background:#fff6ea; border-radius:12px; padding:12px 14px; margin:10px 0; } .mayo p { margin:4px 0 8px; } .mayo .btn { margin:0; }
-  .cell .n { font-size:12px; color:#999; }
+  .cell .n { font-size:12px; color:var(--phu); }
   .cell .big { color: var(--red); font-weight:700; font-size:16px; }
   .cell .small { font-size:14px; }
-  .cell .say { font-size:13px; color:#555; margin-top:3px; }
+  .cell .say { font-size:13px; color:var(--phu); margin-top:3px; }
   .cell select { font-size:12px; padding:4px; margin-top:4px; width:auto; max-width:100%; }
   .stat { font-size:15px; margin-top:8px; }
-  .stat b { color: var(--blue); }
+  .stat b { color: var(--blue); font-variant-numeric:tabular-nums; }
+  .cell .big { color: var(--red); font-weight:700; font-size:16px; font-variant-numeric:tabular-nums; }
   video { width:100%; max-height:70vh; border-radius:12px; background:#000; margin-top:10px; }
   .list .item { display:flex; gap:10px; align-items:center; border-bottom:1px solid var(--line); padding:10px 0; }
-  .list .item img { width:54px; height:96px; object-fit:cover; border-radius:6px; background:#ddd; }
+  .list .item img { width:54px; height:96px; object-fit:cover; border-radius:6px; background:var(--lab); }
   .list .item .t { flex:1; font-size:14px; }
   .list .item a, .list .item button { font-size:13px; }
   .pa { display:flex; gap:6px; align-items:center; border-bottom:1px solid var(--line); padding:6px 0; font-size:14px; }
-  .pa .k { flex:1; font-weight:600; } .pa .v { flex:1; color:#555; }
+  .pa .k { flex:1; font-weight:600; } .pa .v { flex:1; color:var(--phu); }
   .pa button { border:0; background:none; color:var(--red); font-size:18px; }
   .missing { display:inline-block; background:#fde8e8; color:var(--red); border-radius:8px; padding:4px 8px; margin:3px; font-size:13px; }
   .hide { display:none !important; }
   .mchips span { display:inline-flex; align-items:center; gap:6px; background:#fde8e8; color:var(--red); border-radius:10px; padding:6px 10px; margin:3px; font-size:14px; }
   .mchips b { background:var(--red); color:#fff; border-radius:8px; padding:0 6px; font-size:12px; }
-  .mchips i { font-style:normal; color:#999; cursor:pointer; padding:0 2px; }
+  .mchips i { font-style:normal; color:var(--phu); cursor:pointer; padding:0 2px; }
+  .mchips span.okempty { background:rgba(34,197,94,.12); color:#15803d; }
+  html[data-theme=dark] .mchips span.okempty { background:rgba(34,197,94,.14); color:#4ade80; }
   .mchips a { color:var(--blue); font-size:13px; }
   .kgrid { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px; }
-  .kgrid div { border:1px solid var(--line); border-radius:10px; padding:4px; background:#fff; position:relative; font-size:11px; text-align:center; overflow:hidden; }
+  .kgrid div { border:1px solid var(--line); border-radius:10px; padding:4px; background:var(--the); position:relative; font-size:11px; text-align:center; overflow:hidden; }
   .kgrid img { width:100%; height:80px; object-fit:contain; }
-  .kgrid button { position:absolute; top:2px; right:2px; border:0; background:#fff; color:var(--red); border-radius:50%; width:24px; height:24px; font-size:14px; }
+  .kgrid button { position:absolute; top:2px; right:2px; border:0; background:var(--the); color:var(--red); border-radius:50%; width:24px; height:24px; font-size:14px; }
   .cell .thieu { display:inline-block; margin-top:4px; background:#fde8e8; color:var(--red); border-radius:8px; padding:3px 8px; font-size:12px; }
   .cell .thieu a { color:var(--blue); }
-  #khoPrev { max-width:100%; max-height:220px; border-radius:10px; margin-top:8px; background:#fff; border:1px solid var(--line); }
+  #khoPrev { max-width:100%; max-height:220px; border-radius:10px; margin-top:8px; background:var(--the); border:1px solid var(--line); }
   .posts textarea { min-height: 160px; font-size: 14px; }
   .tabs3 { display:flex; gap:6px; margin:8px 0; } .tabs3 .chip { flex:1; text-align:center; }
   #login { max-width:380px; margin:12vh auto; }
-  .spin { display:inline-block; width:16px; height:16px; border:3px solid #cfd8f3; border-top-color: var(--blue); border-radius:50%; animation: s 1s linear infinite; vertical-align: -3px; margin-right:6px; }
+  .spin { display:inline-block; width:16px; height:16px; border:3px solid var(--lab); border-top-color: var(--blue); border-radius:50%; animation: s 1s linear infinite; vertical-align: -3px; margin-right:6px; }
   button { color: inherit; -webkit-tap-highlight-color: transparent; }
   @media (max-width:760px) {
     #script, .posts textarea { font-size:16px; }   /* dưới 16px thì iPhone tự phóng to trang khi chạm vào ô */
     header { display:block; padding:calc(env(safe-area-inset-top) + 10px) 14px 10px; } header b { display:block; font-size:21px; margin-bottom:10px; }
-    header nav { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:4px; margin:0; background:#eef1fa; border-radius:12px; padding:4px; } header nav a { display:none; }
-    header nav button { padding:10px 2px; font-size:14px; font-weight:600; border-radius:9px; white-space:nowrap; min-height:42px; color:#4a5168; } nav button.on { background:#fff; color:var(--blue); box-shadow:0 1px 4px rgba(20,40,110,.18); }
+    header nav { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:4px; margin:0; background:var(--lab); border-radius:12px; padding:4px; } header nav a { display:none; }
+    header nav button { padding:10px 2px; font-size:14px; font-weight:600; border-radius:9px; white-space:nowrap; min-height:42px; color:var(--phu); } nav button.on { background:var(--the); color:var(--blue); box-shadow:0 1px 4px rgba(20,40,110,.18); }
     main { padding:12px; } .card { padding:16px; border-radius:18px; } .btn { min-height:50px; font-size:16px; } .chip { min-height:44px; font-size:15px; } label { font-size:14px; } .muted { font-size:14px; line-height:1.5; } .btn:not(.ghost) { width:100%; }
     .list .item { flex-wrap:wrap; } .list .item a, .list .item button { min-height:40px; font-size:14px; }
   }
@@ -98,6 +104,12 @@
   @media (min-width:1280px) { #tab-lam:not(.hide) { display:grid; grid-template-columns:minmax(330px,1.05fr) minmax(360px,1.25fr) minmax(300px,.9fr); gap:16px; align-items:start; } #tab-lam > .card { margin:0; padding:18px; }
     #script { height:max(320px,calc(100vh - 330px)); } #tab-lam > .card:last-child { position:sticky; top:76px; max-height:calc(100vh - 92px); overflow:auto; } #go { width:100%; min-height:52px; } #tab-lam > .card:first-child textarea { min-height:84px; height:84px; } }
   @keyframes s { to { transform: rotate(360deg); } }
+  /* dark mode */
+  html[data-theme=dark] .warn { background:rgba(245,158,11,.12); border-color:rgba(245,158,11,.3); color:#fbbf24; }
+  html[data-theme=dark] .ok { background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.3); color:#4ade80; }
+  html[data-theme=dark] .mayo { background:rgba(245,158,11,.08); border-color:rgba(245,158,11,.25); }
+  html[data-theme=dark] .missing, html[data-theme=dark] .mchips span, html[data-theme=dark] .cell .thieu { background:rgba(220,38,38,.16); }
+  html[data-theme=dark] .btn { box-shadow:0 8px 20px -10px rgba(37,99,235,.55); }
 </style>
 </head>
 <body>
@@ -164,7 +176,7 @@
         </details>
       </div>
       <label>Chủ đề video</label>
-      <input type="text" id="topic" placeholder="Ví dụ: TOPIK 4 được miễn chứng minh tài chính">
+      <input type="text" id="topic" placeholder="Ví dụ: 3 thói quen giúp bạn học hiệu quả hơn">
       <label>Độ dài</label>
       <div class="row" id="lens">
         <button class="chip" data-len="30">30 giây</button>
@@ -193,7 +205,7 @@
           <li>Bấm <b>Chép hướng dẫn trợ lý</b> bên dưới.</li>
           <li><b>ChatGPT</b> (trên máy tính hoặc chatgpt.com): GPTs → <b>Tạo</b> → tab <b>Cấu hình</b> → dán vào ô <b>Hướng dẫn</b>, đặt tên "Kịch bản video vẽ tay", bật <b>Tìm kiếm web</b> → <b>Tạo</b> (chọn "Chỉ mình tôi").</li>
           <li><b>Gemini</b>: Gems → <b>Gem mới</b> → dán vào ô <b>Hướng dẫn</b> → Lưu.</li>
-          <li>Từ nay chỉ cần gõ: <i>"Chủ đề: học bổng Bộ Giáo dục Đài Loan. Độ dài: 1 phút"</i>, trợ lý tự tìm nguồn và trả kịch bản đúng định dạng để dán vào bước 2.</li>
+          <li>Từ nay chỉ cần gõ: <i>"Chủ đề: học bổng du học. Độ dài: 1 phút"</i>, trợ lý tự tìm nguồn và trả kịch bản đúng định dạng để dán vào bước 2.</li>
         </ol>
         <button class="btn ghost" onclick="copyGpt()">Chép hướng dẫn trợ lý</button>
       </details>
@@ -250,7 +262,7 @@
       <div class="tabs3"><button class="chip on" id="mauIt" type="button" onclick="mauSet('it')">2 ô điểm nhấn</button><button class="chip" id="mauHet" type="button" onclick="mauSet('het')">Tất cả các ô</button></div>
       <label>Hotline hiện ở ô cuối video (dưới chữ "Inbox để được tư vấn") và trong bài đăng</label>
       <input type="text" id="phone" placeholder="VD: Hotline/Zalo: 09xx xxx xxx" onchange="localStorage.setItem('hdvt_contact', this.value)">
-      <label style="display:flex;gap:10px;align-items:flex-start;color:#333;font-size:15px;margin-top:12px"><input type="checkbox" id="cta" checked onchange="localStorage.setItem('hdvt_cta', this.checked ? '1' : '0')" style="width:auto"> Cuối video: hiện lần lượt 4 biểu tượng tim · lưu · chia sẻ · theo dõi kèm tiếng "tách", và đọc câu "Thả tim, lưu video và theo dõi kênh…" nếu kịch bản chưa có</label>
+      <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="cta" checked onchange="localStorage.setItem('hdvt_cta', this.checked ? '1' : '0')" style="width:auto"> Cuối video: hiện lần lượt 4 biểu tượng tim · lưu · chia sẻ · theo dõi kèm tiếng "tách", và đọc câu "Thả tim, lưu video và theo dõi kênh…" nếu kịch bản chưa có</label>
       <p><button class="btn" id="go" onclick="make()">Tạo video</button></p>
       <div id="job"></div>
     </div>
@@ -270,7 +282,7 @@
     <div class="card">
       <h2>Hình còn thiếu</h2>
       <p class="muted">Ô nào trong kịch bản chưa có hình hợp sẽ được ghi vào đây (số đỏ = số lần gặp). Bấm <b>Chép câu lệnh vẽ</b>, dán vào ChatGPT/Gemini để vẽ, tải ảnh về rồi thêm vào kho ở dưới. Ý nào không cần hình thì bấm ✕.</p>
-      <div class="row"><input type="text" id="missNew" placeholder="Tự thêm ý cần vẽ (VD: ký túc xá Đài Loan)" style="flex:1"><button class="btn ghost" onclick="missAddManual()">Thêm</button></div>
+      <div class="row"><input type="text" id="missNew" placeholder="Tự thêm ý cần vẽ (VD: ký túc xá du học)" style="flex:1"><button class="btn ghost" onclick="missAddManual()">Thêm</button></div>
       <div class="mchips" id="missList" style="margin-top:8px"></div>
       <p class="row" style="margin-top:10px">
         <button class="btn or" onclick="copyDraw(true)">Chép câu lệnh vẽ (lưới 4 hình / ảnh)</button>
@@ -293,7 +305,7 @@
       <div id="khoMsg"></div>
     </div>
     <div class="card">
-      <h2>Kho hình <span class="muted" id="khoN" style="background:none;color:#777;width:auto"></span></h2>
+      <h2>Kho hình <span class="muted" id="khoN" style="background:none;color:var(--phu);width:auto"></span></h2>
       <input type="text" id="khoQ" placeholder="Tìm hình..." oninput="khoRender()">
       <div id="khoPending" class="muted" style="margin-top:6px"></div>
       <div class="kgrid" id="khoGrid"></div>
@@ -319,35 +331,23 @@
 </div>
 
 <script>
-const SAMPLE = `TIÊU ĐỀ: TOPIK 4 khỏi chứng minh tài chính?
-NGUỒN: Bộ Tư pháp Hàn Quốc – thông báo về visa du học sinh
+const SAMPLE = `TIÊU ĐỀ: 3 thói quen giúp bạn học hiệu quả hơn
+NGUỒN: Tài liệu học tập – tóm tắt lại
 
-TOPIK 4 | khỏi chứng minh tiền?
-Có TOPIK cấp bốn, sắp không cần chứng minh tài chính khi xin visa du học Hàn?
+3 thói quen | học nhẹ hơn
+Hôm nay chia sẻ 3 thói quen giúp việc học nhẹ nhàng hơn, không phải ép bản thân.
 
-Bộ Tư pháp Hàn công bố | 7/10/2026 @visa_d_2_hoac_d_10
-Bộ Tư pháp Hàn Quốc đã công bố kế hoạch đổi visa cho du học sinh.
+1. Học theo khung giờ | 25 phút nghỉ 5
+Một: chia thời gian thành từng khung ngắn, mỗi khung tập trung rồi nghỉ rõ ràng.
 
-1. Miễn chứng minh | tài chính @so_tiet_kiem_ngan_hang
-Một: người có TOPIK cấp bốn được miễn chứng minh tài chính khi xin visa du học.
+2. Kể lại bằng lời mình | hiểu thật
+Hai: học xong tự kể lại một lần bằng lời riêng, chỗ nào kể được là chỗ đó hiểu thật.
 
-2. Làm thêm | = tiếng Hàn + điểm học
-Hai: điều kiện làm thêm sẽ xét theo trình độ tiếng Hàn và điểm học do trường xác nhận.
+3. Sửa lỗi ngay | đừng chồng lỗi
+Ba: bài sai hãy sửa ngay trong ngày, để lâu lỗi cũ chồng lên lỗi mới.
 
-3. 1 đến 3 năm | visa tìm việc
-Ba: visa tìm việc sau tốt nghiệp cho ở từ một đến ba năm, tuỳ tiếng Hàn và mức chuẩn bị.
-
-Siết chặt | tiền cọc tăng
-Đi kèm là siết chặt: mở rộng tiền đặt cọc du học với các nước có nguy cơ cư trú trái phép cao.
-
-Áp dụng khi nào? | nửa cuối năm nay
-Bộ cho biết phần tự làm được sẽ áp dụng từ nửa cuối năm nay, nhưng chưa nêu ngày cụ thể.
-
-Có TOPIK sớm | = hồ sơ càng có lợi
-Vì vậy, có TOPIK càng sớm thì làm hồ sơ càng có lợi.
-
-Bạn có TOPIK cấp mấy? | Comment hoặc inbox nhé! @logo
-Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc inbox để được tư vấn lộ trình.`;
+Bắt đầu từ thói quen nào? | Comment nhé! @logo
+Bạn hay bắt đầu từ thói quen nào? Comment bên dưới để mình biết nhé.`;
 
 const $ = id => document.getElementById(id);
 let LEN = 60, KHO = null, PA = {}, PA_RX = null;
@@ -594,7 +594,7 @@ function promptText() {
   const plan = `khoảng ${nice}: ${cells} Ô (${cells - 1} Ô nội dung + 1 Ô kết), tổng lời đọc khoảng ${words} tiếng` +
     (sec > 240 ? '. Video dài: chia nội dung thành các phần rõ ràng, mỗi phần khoảng 8 Ô (máy sẽ vẽ mỗi phần trên một bảng riêng)' : '');
   const facts = $('facts').value.trim();
-  return `Bạn là biên tập viên nội dung về du học Đài Loan và Hàn Quốc. Hãy viết kịch bản cho một video vẽ tay dọc (TikTok/Reels) về chủ đề: ${$('topic').value.trim() || '(chủ đề)'}.
+  return `Bạn là biên tập viên nội dung. Hãy viết kịch bản cho một video vẽ tay dọc (TikTok/Reels) về chủ đề: ${$('topic').value.trim() || '(chủ đề)'}.
 Độ dài: ${plan}.
 
 ${RULES}
@@ -611,7 +611,7 @@ async function aiWrite() {
   const sec = lenSeconds();
   const cells = Math.max(3, Math.round((sec - 4) / 5.6));
   const words = Math.round((sec - 4 - cells * 0.35) * 4.2 / 10) * 10;
-  const system = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) về du học Đài Loan và Hàn Quốc.\n\n${RULES}`;
+  const system = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels).\n\n${RULES}`;
   const user = `Chủ đề: ${$('topic').value.trim()}\nĐộ dài: khoảng ${sec} giây = ${cells} Ô (gồm Ô kết), tổng lời đọc khoảng ${words} tiếng.\nThông tin/nguồn tôi có:\n${$('facts').value.trim() || '(không có — hãy tự tìm nguồn chính thức)'}${schoolPart()}`;
   $('aiBtn').disabled = true;
   $('copyMsg').innerHTML = '<span class="spin"></span>Claude đang tìm nguồn chính thức và viết (khoảng 1–2 phút)...';
@@ -624,7 +624,7 @@ async function aiWrite() {
   $('aiBtn').disabled = false;
 }
 async function copyGpt() {
-  const t = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) về du học Đài Loan và Hàn Quốc. Người dùng sẽ gửi chủ đề, độ dài, và có thể kèm thông tin/link. Nhiệm vụ: trả về DUY NHẤT kịch bản đúng định dạng dưới đây để dán thẳng vào phần mềm, không chào hỏi, không giải thích thêm.
+  const t = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels). Người dùng sẽ gửi chủ đề, độ dài, và có thể kèm thông tin/link. Nhiệm vụ: trả về DUY NHẤT kịch bản đúng định dạng dưới đây để dán thẳng vào phần mềm, không chào hỏi, không giải thích thêm.
 
 ĐỘ DÀI: giọng đọc khoảng 4 tiếng mỗi giây. 30 giây ≈ 5 Ô, 1 phút ≈ 10 Ô, 2 phút ≈ 20 Ô, 3 phút ≈ 31 Ô (đã gồm Ô kết). Mỗi Ô có lời đọc khoảng 18–24 tiếng.
 
@@ -752,7 +752,7 @@ function pick(b, used, school) {
   return best || 'tu_van_giai_thich';
 }
 pick.score = 99;
-const VN_OK = new Set(['Hai', 'Ba', 'Nam', 'Theo', 'Con', 'Cho', 'Khi', 'Thi', 'Tim', 'Vi', 'Do', 'Ai', 'Anh', 'Em', 'Mai', 'Nay', 'Sau', 'Hoa', 'Lan', 'Tin', 'In', 'Bao', 'Hay', 'Ban', 'Toi', 'Chi', 'Co', 'Sang', 'Tu', 'Ca', 'Ra', 'Vao', 'Da', 'Ta', 'Nhu', 'Quang', 'Han', 'Long', 'Minh', 'Linh', 'Phuong', 'Thu', 'Thanh', 'Trung', 'Bac', 'Dong', 'Tay', 'Ninh', 'Giang', 'Yen', 'Ha', 'Hai Duong']);
+const VN_OK = new Set(['Hai', 'Ba', 'Nam', 'Theo', 'Con', 'Cho', 'Khi', 'Thi', 'Tim', 'Vi', 'Do', 'Ai', 'Anh', 'Em', 'Mai', 'Nay', 'Sau', 'Hoa', 'Lan', 'Tin', 'In', 'Bao', 'Hay', 'Ban', 'Toi', 'Chi', 'Co', 'Sang', 'Tu', 'Ca', 'Ra', 'Vao', 'Da', 'Ta', 'Nhu', 'Quang', 'Han', 'Long', 'Minh', 'Linh', 'Phuong', 'Thu', 'Thanh', 'Trung', 'Bac', 'Dong', 'Tay', 'Ninh', 'Giang', 'Yen', 'Ha']);
 function missingWords(text) {
   // vùng đã có trong từ điển
   const cov = new Uint8Array(text.length);
@@ -811,7 +811,7 @@ function preview() {
   const used = [], dsThieu = [];
   $('cells').innerHTML = blocks.map((b, i) => {
     if (b.kind) {
-      return `<div class="cell"><div style="width:92px;height:70px;flex:none;border-radius:8px;background:#e8eeff;color:var(--blue);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px">${KIND_TEN[b.kind]}</div>
+      return `<div class="cell"><div style="width:92px;height:70px;flex:none;border-radius:8px;background:var(--nhat);color:var(--blue);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px">${KIND_TEN[b.kind]}</div>
       <div style="flex:1;min-width:0"><div class="n">Ô ${i + 1} · ${KIND_TEN[b.kind]}</div><div class="big">${escH(b.big)}</div><div class="small">${escH(b.small)}</div>
       <div class="say" style="color:var(--ink)">${b.items.map((t, j) => (b.kind === 'sosanh' && j === 0 ? '<b>' + escH(t) + '</b>' : (b.kind === 'cacbuoc' ? (b.kind === 'sosanh' ? j : j + 1) + '. ' : b.kind === 'danhsach' ? '☑ ' : '• ') + escH(t))).join('<br>')}</div>
       <div class="say">🔊 ${escH(b.say)}</div><button class="btn ghost" style="margin:8px 0 2px" onclick="moCanh(${i})">Sửa Ô này</button></div></div>`;
@@ -820,7 +820,7 @@ function preview() {
     const thieu = img && !img.startsWith('truong/') && (b.img ? img !== b.img : pick.score < MISS_MIN);
     if (thieu) dsThieu.push({ i, big: b.big, small: b.small, say: b.say });
     const src = img && img.startsWith('truong/') ? `/img/a/${img}` : HINH_MOI[img] || `/img/kho/${img}.png`;
-    return `<div class="cell">${img ? `<img src="${src}" loading="lazy">` : '<img src="data:," alt="logo" style="background:#e8eeff">'}
+    return `<div class="cell">${img ? `<img src="${src}" loading="lazy">` : '<img src="data:," alt="logo" style="background:var(--nhat)">'}
       <div style="flex:1;min-width:0"><div class="n">Ô ${i + 1}${b.num ? ' · ý ' + b.num : ''}${b.cta ? ' · Ô kết (logo)' : ''}${img ? ' · hình: ' + img : ''}</div>
       <div class="big">${escH(b.big)}</div><div class="small">${escH(b.small)}</div><div class="say">🔊 ${escH(b.say)}</div>
       <button class="btn ghost" style="margin:8px 0 2px" onclick="moCanh(${i})">Sửa Ô này</button>
@@ -955,14 +955,14 @@ async function saveVideo(id, btn, bia) {
 // ---------------- bài đăng TikTok / Facebook / YouTube ----------------
 function hashtags(text) {
   const t = khongDau(text);
-  const tags = ['#duhochaiduong'];
+  const tags = [];
   if (/dai loan|taiwan/.test(t)) tags.push('#duhocdailoan', '#taiwan');
   if (/han quoc|korea|topik|tieng han/.test(t)) tags.push('#duhochanquoc', '#korea');
   if (/hoc bong/.test(t)) tags.push('#hocbong');
   if (/visa/.test(t)) tags.push('#visa');
   if (/topik/.test(t)) tags.push('#topik');
   if (/lam them|vua hoc vua lam/.test(t)) tags.push('#vuahocvualam');
-  tags.push('#duhoc');
+  if (/du hoc|duhoc/.test(t)) tags.push('#duhoc');
   return [...new Set(tags)];
 }
 function makePosts(scriptText) {
@@ -970,7 +970,7 @@ function makePosts(scriptText) {
   const bl = d.blocks.filter(b => !b.cta);
   const cta = d.blocks.find(b => b.cta);
   const title = d.title || (bl[0] ? bl[0].big : 'Video du học');
-  const contact = (localStorage.getItem('hdvt_contact') || 'Hotline/Zalo: 0912 434 666').trim();
+  const contact = (localStorage.getItem('hdvt_contact') || '').trim();
   const tags = hashtags(scriptText);
   const hook = bl[0] ? bl[0].say : title;
   const points = bl.slice(1).map(b => (b.num ? b.num + '. ' : '✅ ') + b.big + (b.small ? ' – ' + b.small : ''));
@@ -990,7 +990,7 @@ function postsBox(scriptText, id) {
     <textarea id="pt-${id}">${escH(POSTS[id].tiktok)}</textarea>
     <p class="row"><button class="btn or" onclick="copyPost('${id}', this)">Chép bài</button></p>
     <label>SĐT / Zalo thêm vào mọi bài (lưu lại cho lần sau)</label>
-    <input type="text" value="${escH(localStorage.getItem('hdvt_contact') || 'Hotline/Zalo: 0912 434 666')}" placeholder="VD: Hotline/Zalo 09xx xxx xxx" onchange="localStorage.setItem('hdvt_contact', this.value)">
+    <input type="text" value="${escH(localStorage.getItem('hdvt_contact') || '')}" placeholder="VD: Hotline/Zalo 09xx xxx xxx" onchange="localStorage.setItem('hdvt_contact', this.value)">
   </div>`;
 }
 function showPost(id, k, btn) {
@@ -1012,7 +1012,7 @@ async function loadList() {
     const { items, an } = await api(window.dsUrl('/api/ds'));
     $('list').innerHTML = items.length ? items.map(it => `<div class="item"><img src="/v/${it.id}/bia" loading="lazy">
       <div class="t"><b>${escH(it.title || it.id)}</b><br><span class="muted">${new Date(it.at).toLocaleString('vi-VN')} · ${Math.round(it.seconds || 0)} giây</span><br>
-      <a href="/v/${it.id}" target="_blank">Xem</a> · <a href="#" onclick="saveVideo('${it.id}', this);return false">Lưu video</a> · <a href="#" onclick="saveVideo('${it.id}', this, 1);return false">Lưu bìa</a> · <a href="#" onclick="togglePosts('${it.id}');return false">Bài đăng</a> · <button class="linkish" onclick="del('${it.id}')" style="border:0;background:none;color:#ce282c">Xoá</button>
+      <a href="/v/${it.id}" target="_blank">Xem</a> · <a href="#" onclick="saveVideo('${it.id}', this);return false">Lưu video</a> · <a href="#" onclick="saveVideo('${it.id}', this, 1);return false">Lưu bìa</a> · <a href="#" onclick="togglePosts('${it.id}');return false">Bài đăng</a> · <button class="linkish" onclick="del('${it.id}')" style="border:0;background:none;color:var(--red)">Xoá</button>
       <div id="pp-${it.id}" class="hide">${postsBox(it.script || '', it.id)}</div></div></div>`).join('') : '<p class="muted">Chưa có video nào trong 2 ngày gần đây.</p>';
     window.nutCu($('list'), an, loadList);
   } catch (e) { $('list').innerHTML = `<div class="warn">${e.message}</div>`; }
@@ -1119,7 +1119,7 @@ function missRecord(script) {
 function missRender() {
   const a = missGet().filter(m => missKeyOk(m.t)); missSet(a);
   $('missList').innerHTML = a.length ? a.map((m, i) => `<span>${escH(m.t)}${m.n > 1 ? `<b>×${m.n}</b>` : ''} <a href="#" onclick="khoUseName(${i});return false">＋ảnh</a><i onclick="missDel(${i})">✕</i></span>`).join('')
-    : '<span style="background:#eaf6ea;color:#20602a">Chưa có hình nào thiếu. Làm video xong, ô nào chưa có hình hợp sẽ hiện ở đây.</span>';
+    : '<span class="okempty">Chưa có hình nào thiếu. Làm video xong, ô nào chưa có hình hợp sẽ hiện ở đây.</span>';
 }
 function missDel(i) { const a = missGet(); a.splice(i, 1); missSet(a); missRender(); }
 function missAddManual() { const v = $('missNew').value.trim(); if (!v) return; missAdd(v, ''); $('missNew').value = ''; missRender(); }
@@ -1342,7 +1342,7 @@ async function start() {
   show('app'); buildIdx(); buildPaRx(); loadVoices(); loadNhac(); mauSet(MAU);
   $('script').value = localStorage.getItem('hdvt_script') || '';
   $('hotText').value = localStorage.getItem('hdvt_hot') || '';
-  $('phone').value = localStorage.getItem('hdvt_contact') || 'Hotline/Zalo: 0912 434 666';
+  $('phone').value = localStorage.getItem('hdvt_contact') || '';
   $('cta').checked = localStorage.getItem('hdvt_cta') !== '0';
   preview();
   const j = localStorage.getItem('hdvt_job'); if (j) watch(j);
