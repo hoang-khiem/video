@@ -3615,5 +3615,13 @@
    "bằng khen"
   ],
   "may_ve": 1
+ },
+ "ve_to_giay_cai_dong_ho": {
+  "ten": "tờ giấy và cái đồng hồ",
+  "tu_khoa": [
+   "giấy",
+   "đồng hồ"
+  ],
+  "may_ve": 1
  }
 }
