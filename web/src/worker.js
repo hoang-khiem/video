@@ -6,6 +6,7 @@ import KT_PAGE from './kich_tinh.html';
 import AM_PAGE from './anime.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
+import MAN_HINH from './man_hinh.html';     // màn hình đang tải: chèn trước <style> đầu tiên, chạy riêng trên compositor nên vẫn mượt khi máy nặng
 
 const WF = 'render.yml';
 const KC_WF = 'ke-chuyen.yml';        // phim người que
@@ -251,7 +252,7 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
   return new Response(src.body, { status: src.status === 206 ? 206 : 200, headers: h });
 }
 
-const trang = h => new Response(h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + '</body></html>'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+const trang = h => new Response(h.replace(/<style[^>]*>/i, m => MAN_HINH + m).replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + '</body></html>'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
