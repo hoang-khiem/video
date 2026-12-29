@@ -101,7 +101,14 @@ function choDung(S,n){const thu=S.thu||[0,0,3],[,X,Z]=thu,V=(S.vat||[]).filter((
  // khoảng đi ngang được
  return best[1].map(p=>{const di_=s=>{let d=0;while(d<1.5&&dung_(p.x+s*(d+.1),p.z,.2)<.5)d+=.1;return p.x+s*d;};const ria=(p.z-cz)*W/2/f*.9-.30;return{...p,tr:Math.min(p.x,Math.max(-ria,di_(-1))),ph:Math.max(p.x,Math.min(ria,di_(1)))};});}
 const CANH_={};function layCanh(id,b){const k=id+':'+b;if(CANH_[k]){CANH_[k].dung_=performance.now();return CANH_[k];}const L=Object.entries(CANH_);if(L.length>=3){const[x,S]=L.sort((a,b)=>a[1].dung_-b[1].dung_)[0],g=S.P.g;for(const q of[S.P.tC,S.P.tN,S.P.tA])g.deleteTexture(q);g.deleteFramebuffer(S.P.fb);g.deleteVertexArray(S.P.vao);g.deleteProgram(S.P.p);g.deleteProgram(S.P.e);delete CANH_[x];}const S=moCanh(id,b);S.dung_=performance.now();return CANH_[k]=S;}
-const hopCanh={};function choCua(id,n){const k=id+n;if(hopCanh[k])return hopCanh[k];const D=KHO[id];let L;if(D.luoi)L=D.luoi();else{L=new Luoi();if(!L_||!L_.hoa){L_=L_||{};L_.hoa=L_.hoa||(R=>[...Array(34)].map(()=>[R(),R(),R(),R()]))(sr(77));}D.dung(L,D.buoi[0]);}return hopCanh[k]=choDung({...D,vat:L.b},n);}
+ const hopCanh={};let CHO=null;try{CHO=JSON.parse(localStorage.getItem('amcho')||'{}')||{}}catch{}
+ // vi tri dung da tinh luu theo khoi canh: lan sau khong dung luoi 3D nua, trinh duyet khong bi dong khi mo trang
+ function choCua(id,n){const k=id+n;if(hopCanh[k])return hopCanh[k];const D=KHO[id];const ck=id+'|'+n,f=(D.dung||D.luoi).toString(),fp=f.length+':'+f.slice(0,40);
+ if(CHO[ck]&&CHO[ck].fp===fp)return hopCanh[k]=CHO[ck].cho;
+ let L;if(D.luoi)L=D.luoi();else{L=new Luoi();if(!L_||!L_.hoa){L_=L_||{};L_.hoa=L_.hoa||(R=>[...Array(34)].map(()=>[R(),R(),R(),R()]))(sr(77));}D.dung(L,D.buoi[0]);}
+ const r=hopCanh[k]=choDung({...D,vat:L.b},n);
+ try{CHO[ck]={fp,cho:r};localStorage.setItem('amcho',JSON.stringify(CHO))}catch{}
+ return r;}
 const PHAN=(s,max=24)=>{const w=s.split(/\s+/),D=[];let l='';for(const x of w){if(l&&(l+' '+x).length>max){D.push(l);l=x;}else l=l?l+' '+x:x;}if(l)D.push(l);const R=[];let i=0;while(i<D.length){const con=D.length-i;R.push(D.slice(i,i+(con===3?3:2)).join('|'));i+=con===3?3:2;}return R;};
 // ai là người đeo kính trong câu kể: người được nhắc gần nhất trước chữ "đeo kính"
 function aiDeo(s,T,ke){const f=x=>x.normalize('NFC').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim(),m=(' '+f(s)).match(/^(.*?) (đeo|mang) (cặp )?kính( |$)/);if(!m)return null;let r=null,i=-1;for(const t of T)for(const q of t===ke?['tôi','mình',f(t)]:[f(t),f(t).split(' ')[0]]){const k=(m[1]+' ').lastIndexOf(' '+q+' ');if(k>i){i=k;r=t;}}return r;}
