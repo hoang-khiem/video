@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""HD Vẽ Tay – dựng video vẽ tay du học từ kịch bản.
+"""Dựng video vẽ tay từ kịch bản.
 
 Cách chạy:  python engine/lam_video.py job.json out/
 job.json:   {"id": "...", "script": "<kịch bản>", "voice": "auto:nam"}
@@ -28,7 +28,7 @@ SCX, SCY = 540, 830                       # tâm vùng nội dung trên màn hì
 SUB_Y = 1440
 VIEW0, VIEW1 = 300, 1372                   # phần bảng không bị dải tên phim và phụ đề che
 PER_CHAPTER = 8                           # tối đa số ô nội dung trên một bảng
-DEFAULT_PHONE = 'Hotline/Zalo: 0912 434 666'
+DEFAULT_PHONE = ''
 GAP = 0.32                                # nghỉ giữa các ô
 OVERVIEW = 1.15                           # lùi máy xem toàn cảnh cuối chương (ngắn + có tiếng vút để không bị hẫng)
 LEAD = 0.25
@@ -345,15 +345,6 @@ def photo_items(path, k=0):
     return [Item(a, 0, 0, rev, pen, kind='photo', weight=1.0, hand=False)], (w, h)
 
 
-def logo_items():
-    lg = Image.open(A + 'logo.png').convert('RGBA'); lg.thumbnail((520, 500))
-    a = np.asarray(lg).copy()
-    cm = a[:, :, 3] > 30
-    res = stroke.brush(a, cm)
-    crev, cpen = res if res is not None else (np.zeros(cm.shape, np.float32), np.array([[0, 0, 0, 0], [1, 0, 0, 0]], np.float32))
-    return [Item(a, 0, 0, np.where(cm, crev, np.inf).astype(np.float32), cpen, kind='color', weight=1.4)], (a.shape[1], a.shape[0])
-
-
 # =========================================================== dựng một ô
 STRIKE = re.compile(r'\b(miễn|không|bỏ|cấm|hết|ngừng|huỷ|hủy|giảm|không cần)\b', re.I)
 
@@ -506,7 +497,7 @@ def build_cell(b, k, ox, oy, used_color):
     if b.get('kind'):
         return build_special(b, k, ox, oy)
     if b['cta']:
-        its, (iw, ih) = logo_items()
+        its, (iw, ih) = [], (0, 0)                                  # Ô kết: không vẽ logo
     elif b['image'].startswith('truong/'):
         its, (iw, ih) = photo_items(b['image'], k)
     else:
@@ -744,8 +735,6 @@ def top_band():
     al = np.ones(300, np.float32); al[230:] = np.linspace(1, 0, 70)
     band[:, :, 3] = (al[:, None] * 255).astype(np.uint8)
     im = Image.fromarray(band)
-    logo = Image.open(A + 'logo.png').convert('RGBA'); logo.thumbnail((240, 122))
-    im.alpha_composite(logo, (64, 140))
     d = ImageDraw.Draw(im); f = F(34, 'Bold'); t = 'CHUYỆN DU HỌC'; tw = d.textlength(t, font=f)
     d.rounded_rectangle((W - 170 - tw - 60, 164, W - 170, 226), radius=31, fill=BLUE)
     d.text((W - 170 - tw - 30, 172), t, font=f, fill='white')
@@ -960,13 +949,11 @@ def make_cover(b, title, outpath):
         if k > 0.2:
             pic = pic.resize((int(pic.width * k), int(pic.height * k)), Image.LANCZOS)
             im.alpha_composite(pic, ((W - pic.width) // 2, y + 10))
-    # đáy tối dần (chỗ TikTok in số lượt xem) + logo
+    # đáy tối dần (chỗ TikTok in số lượt xem)
     g = np.zeros((H, W, 4), np.uint8); g[:, :, :3] = (24, 34, 70)
     al = np.zeros(H, np.float32); al[1440:1700] = np.linspace(0, 0.78, 260); al[1700:] = 0.78
     g[:, :, 3] = (al[:, None] * 255).astype(np.uint8)
     im.alpha_composite(Image.fromarray(g))
-    logo = Image.open(A + 'logo.png').convert('RGBA'); logo.thumbnail((170, 150))
-    im.alpha_composite(logo, (W - logo.width - 60, 1500))
     im.convert('RGB').save(outpath, quality=92)
     return outpath
 
@@ -1056,11 +1043,10 @@ def make(job, outdir):
     blocks = [b for b in d['blocks'] if b['say'] or b['big']]
     if not blocks:
         raise RuntimeError('Kịch bản trống.')
-    if not any(b['cta'] for b in blocks):
-        blocks.append({'big': 'Inbox Du Học Hải Dương', 'small': '', 'num': None, 'img': 'logo', 'cta': True,
-                       'say': 'Cần tư vấn, inbox Du Học Hải Dương nhé.'})
-    cta = [b for b in blocks if b['cta']][-1]
-    blocks = [b for b in blocks if not b['cta']] + [cta]           # ô kết luôn ở cuối
+    ctas = [b for b in blocks if b['cta']]
+    if ctas:                                                        # Ô kết (nếu kịch bản có @logo) luôn ở cuối
+        cta = ctas[-1]
+        blocks = [b for b in blocks if not b['cta']] + [cta]
     used = []
     school = d.get('school') or job.get('school') or ''
     for b in blocks:
@@ -1080,9 +1066,7 @@ def make(job, outdir):
     phone = (job['phone'] if 'phone' in job else DEFAULT_PHONE).strip()
     want_cta = job.get('cta', True)
     last = blocks[-1]
-    if want_cta or phone:                                          # ô kết luôn: Inbox Du Học Hải Dương + hotline
-        if not re.match(r'(?i)\s*(bình luận|comment)\s+\S', last['big']):    # "Bình luận SÙNG HỮU": giữ từ khóa trên bảng
-            last['big'] = 'Inbox Du Học Hải Dương'
+    if phone and last['cta']:                                      # hotline chỉ ghi vào Ô kết, không đè lên ô nội dung
         last['small'] = phone or last['small']
     if want_cta:                                                   # tự thêm lời nhắc thả tim / lưu / theo dõi nếu chưa có
         low = last['say'].lower()
