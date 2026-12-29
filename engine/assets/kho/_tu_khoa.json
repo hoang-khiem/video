@@ -3623,5 +3623,13 @@
    "đồng hồ"
   ],
   "may_ve": 1
+ },
+ "ve_tien_dia_do_an": {
+  "ten": "tiền và đĩa đồ ăn",
+  "tu_khoa": [
+   "tiền",
+   "đĩa đồ ăn"
+  ],
+  "may_ve": 1
  }
 }
