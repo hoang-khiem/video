@@ -262,7 +262,7 @@ def bai_tram_lang():
 
 
 BAI = {
-    'nhe_nhang': ('Nhẹ nhàng (mặc định)', 'Piano ấm, trống rất nhẹ. Hợp đa số video kiến thức du học.', bai_nhe_nhang),
+    'nhe_nhang': ('Nhẹ nhàng (mặc định)', 'Piano ấm, trống rất nhẹ. Hợp đa số video kiến thức.', bai_nhe_nhang),
     'tuoi_sang': ('Tươi sáng', 'Ukulele vui tươi. Hợp tin vui: học bổng, đỗ visa, đi làm.', bai_tuoi_sang),
     'tram_lang': ('Trầm lắng', 'Nền dày, chậm. Hợp video lưu ý, cảnh báo, chuyện thật.', bai_tram_lang),
 }
