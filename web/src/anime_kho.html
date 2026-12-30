@@ -101,6 +101,7 @@ function datLai(){
   const than=el('div','than'),nut=el('button','chep','Chép');
   nut.type='button';nut.setAttribute('aria-label','Chép câu lệnh cho '+x.ten);nut.onclick=()=>chep(x.chu,nut);
   than.append(el('div','ten',x.ten),el('div','ghi',x.ghi||' '),nut);
+  if(nhom==='nguoi'){const nut3=el('button','chep','Xem 3D');nut3.type='button';nut3.setAttribute('aria-label','Xem 3D cho '+x.ten);nut3.onclick=()=>xem3D(nut3,cv,x.id);than.append(nut3)}
   the._j={x,cv,nhom,v:0};the.append(anh,than);L.append(the);io.observe(the);
  }
 }
@@ -202,6 +203,19 @@ function veMat(g,w,h,code){
  if(code==='khoc'){g.fillStyle='rgba(120,190,255,.72)';for(const sgn of[-1,1]){g.beginPath();g.ellipse(w*(.5+sgn*.11),h*.56,w*.028,h*.038,0,0,7);g.fill();g.beginPath();g.ellipse(w*(.5+sgn*.13),h*.64,w*.02,h*.028,0,0,7);g.fill();}}
 }
 
+// Bấm "Xem 3D" mới vẽ thật bằng anhVai (WebGL) cho đúng nhân vật trong phim; có nhớ ảnh đã vẽ.
+const ANH3D={};
+function xem3D(nut,cv,id){
+ const g=cv.getContext('2d'),w=cv.width,h=cv.height;
+ if(nut._d3){veNguoi(g,w,h,id);nut._d3=0;nut.textContent='Xem 3D';return}
+ if(typeof anhVai!=='function'){bao('Chưa tải được phần vẽ 3D');return}
+ nut.disabled=true;nut.textContent='Đang vẽ 3D…';
+ setTimeout(()=>{
+  try{const im=ANH3D[id]||(ANH3D[id]=anhVai(id,w,h));g.drawImage(im,0,0);nut._d3=1;nut.textContent='Về 2D'}
+  catch(e){bao('Không vẽ được 3D: '+e.message);nut.textContent='Xem 3D'}
+  finally{nut.disabled=false}
+ },30);
+}
 // ===== NGƯỜI: chân dung 2D từ màu áo/tóc/da của VAI =====
 function veNguoi(g,w,h,id){
  const k=VAI[id]||VAI.nam||{};
