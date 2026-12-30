@@ -16,9 +16,9 @@ small{color:#9aa7bd}
 </style>
 <div class=wrap>
 <h1>Tự vẽ nhân vật &amp; đồ dùng — cũng chỉ là vài dòng chữ</h1>
-<p class=mo>Cả 3 thứ dưới đây <b>chưa tồn tại</b> trong phần mềm — máy tự dựng khi đọc kịch bản, không cần sửa code, không cần AI. Nhân vật: máy <b>ghép từ các bộ phận có sẵn</b> (kiểu người, áo, quần, tóc, mũ, kính, ria…) — cử động được như nhân vật thật. Đồ dùng: chọn <b>khuôn</b> có sẵn + màu + chữ in. Cảnh: đặt được cả đồ tự vẽ vào bên trong.</p>
+<p class=mo>Cả 3 thứ dưới đây <b>chưa tồn tại</b> trong phần mềm — máy tự dựng khi đọc kịch bản, không cần sửa code, không cần AI. Nhân vật: máy <b>ghép từ các bộ phận có sẵn</b> (kiểu người, áo, quần, tóc, mũ, kính, ria…) — trong phim vẫn cử động như nhân vật thật; ảnh dưới đây là chân dung 2D lấy đúng màu áo/tóc/da của vai đã ghép (không WebGL nên không đơ trình duyệt). Đồ dùng: chọn <b>khuôn</b> có sẵn + màu + chữ in. Cảnh: đặt được cả đồ tự vẽ vào bên trong.</p>
 <pre id=dau></pre>
-<h2>Nhân vật — VẼ NGƯỜI: tên = lời tả (máy ghép, không vẽ)</h2>
+<h2>Nhân vật — VẼ NGƯỜI: tên = lời tả (máy ghép, không vẽ; chân dung 2D CPU)</h2>
 <div class=row id=nguoi></div>
 <h2>Đồ dùng — VẼ ĐỒ: tên | khuôn | màu | chữ (render 3D thật)</h2>
 <div class=row id=do></div>
@@ -55,6 +55,37 @@ KỂ: Buổi tối, tôi ngồi ăn tô phở nóng hổi ở góc bàn quen. | 
 KỂ: Cô bán phở múc thêm nước lèo, nói: "Uống đi kẻo lạnh." | Cô bán phở (vui, mời)
 KẾT: Tối nào cũng có một góc bàn chờ tôi quay lại.`;
 const $=i=>document.getElementById(i);
+// shortcut: không dùng WebGL (anhVai) vì linkProgram làm đơ trình duyệt trên máy này; chân dung 2D màu áo/tóc/da giống trang /anime/kho. Nâng cấp lại khi máy chạy được WebGL.
+const _mau=h=>{if(Array.isArray(h))return h[0]<=1?h.map(v=>v*255):h.slice(0,3);let s=String(h||'#888888').replace('#','');if(s.length===3)s=s.split('').map(c=>c+c).join('');const n=parseInt(s,16)||0;return[(n>>16)&255,(n>>8)&255,n&255];};
+const _rgb=(a,k=1,phu=0)=>'rgb('+a.map(v=>Math.max(0,Math.min(255,Math.round(v*k+phu)))).join(',')+')';
+const _tron=(a,b,k)=>{const A=_mau(a),B=_mau(b);return A.map((v,i)=>v+(B[i]-v)*k)};
+// chân dung 2D: copy từ veNguoi của /anime/kho (CPU, không WebGL)
+function _veNguoi(g,w,h,id){
+ const k=VAI[id]||VAI.nam||{};
+ const ao=_mau(k.ao&&k.ao[0]||'#7fa6d8'),da=_mau(k.da&&k.da[0]||'#fac299'),da2=_mau(k.da&&k.da[1]||'#c98078'),toc=_mau(k.toc_&&k.toc_[0]||'#2a2028'),toc2=_mau(k.toc_&&k.toc_[1]||'#171018');
+ const G=g.createLinearGradient(0,0,0,h);G.addColorStop(0,_rgb(_tron(ao,'#ffffff',.8)));G.addColorStop(1,'#f7ecd8');g.fillStyle=G;g.fillRect(0,0,w,h);
+ g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(w*.5,h*.42,w*.36,0,7);g.fill();
+ const hx=w*.5,hy=h*.42,rx=w*.235,ry=w*.29,st=k.toc;
+ if(st===3){g.fillStyle=_rgb(toc2);g.beginPath();g.ellipse(hx,hy+ry*.55,rx*1.42,ry*1.75,0,0,7);g.fill()}
+ if(st===1){g.fillStyle=_rgb(toc2);g.beginPath();g.ellipse(hx+rx*.55,hy-ry*.85,rx*.46,rx*.46,0,0,7);g.fill()}
+ if(st===4){g.fillStyle=_rgb(toc);g.beginPath();g.arc(hx,hy-ry*1.15,rx*.42,0,7);g.fill()}
+ g.fillStyle=_rgb(ao);g.beginPath();g.moveTo(w*.02,h);g.bezierCurveTo(w*.03,h*.82,w*.25,h*.66,hx-rx*.52,h*.65);g.lineTo(hx+rx*.52,h*.65);g.bezierCurveTo(w*.97,h*.82,w*.98,h*.86,w*.98,h);g.closePath();g.fill();
+ g.fillStyle=_rgb(ao.map(v=>v*.82));g.beginPath();g.moveTo(hx+rx*.55,h*.66);g.bezierCurveTo(w*.88,h*.78,w*.96,h*.86,w*.98,h);g.lineTo(w*.76,h);g.closePath();g.fill();
+ g.fillStyle=_rgb(_mau(k.co&&k.co[0]||'#f5f2ea'));g.beginPath();g.moveTo(hx-rx*.55,h*.65);g.lineTo(hx,h*.83);g.lineTo(hx+rx*.55,h*.65);g.lineTo(hx+rx*.34,h*.65);g.lineTo(hx,h*.75);g.lineTo(hx-rx*.34,h*.65);g.closePath();g.fill();
+ g.fillStyle=_rgb(da,1,-14);g.fillRect(hx-rx*.3,h*.575,rx*.6,h*.14);
+ g.fillStyle=_rgb(da);for(const s of[-1,1]){g.beginPath();g.ellipse(hx+s*rx*1.02,hy+ry*.1,rx*.16,ry*.2,0,0,7);g.fill()}
+ const F=g.createRadialGradient(hx-rx*.25,hy-ry*.25,rx*.1,hx,hy,rx*1.35);F.addColorStop(0,_rgb(da));F.addColorStop(1,_rgb(da2));g.fillStyle=F;g.beginPath();g.ellipse(hx,hy,rx,ry,0,0,7);g.fill();
+ g.fillStyle=_rgb(toc);
+ if(st===2){g.fillStyle=_rgb(_mau(k.khan&&k.khan[0]||'#d63a30'));g.beginPath();g.ellipse(hx,hy-ry*.62,rx*1.08,ry*.56,0,Math.PI,0);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.fillRect(hx-rx*.95,hy-ry*.72,rx*1.9,rx*.09)}
+ else if(st===6){g.beginPath();g.ellipse(hx,hy-ry*.82,rx*.72,ry*.2,0,0,7);g.fill()}
+ else if(st===0){for(let i=0;i<7;i++){const a=Math.PI*(1.1+i*.13);g.beginPath();g.arc(hx+Math.cos(a)*rx*.8,hy+Math.sin(a)*ry*.72,rx*.34,0,7);g.fill()}}
+ else if(st===3){g.beginPath();g.moveTo(hx-rx*1.1,hy-ry*.12);g.bezierCurveTo(hx-rx*1.18,hy-ry*1.36,hx+rx*1.18,hy-ry*1.36,hx+rx*1.1,hy-ry*.12);g.fill();g.beginPath();g.ellipse(hx-rx*.97,hy+ry*.45,rx*.25,ry*.85,0,0,7);g.fill();g.beginPath();g.ellipse(hx+rx*.97,hy+ry*.45,rx*.25,ry*.85,0,0,7);g.fill()}
+ else if(st===4){g.beginPath();g.ellipse(hx,hy-ry*.82,rx*1.04,ry*.44,0,Math.PI,0);g.fill()}
+ else{g.beginPath();g.moveTo(hx-rx*1.04,hy-ry*.08);g.bezierCurveTo(hx-rx*1.06,hy-ry*1.32,hx+rx*1.06,hy-ry*1.32,hx+rx*1.04,hy-ry*.08);g.bezierCurveTo(hx+rx*.76,hy-ry*.76,hx+rx*.2,hy-ry*.94,hx-rx*.2,hy-ry*.8);g.bezierCurveTo(hx-rx*.55,hy-ry*.66,hx-rx*.85,hy-ry*.5,hx-rx*1.04,hy-ry*.08);g.fill();}
+ matNguoi('cuoi',{...(k.mat||{}),nx:.08});
+ const side=rx/.414,bx=hx-.497*side,by=hy-.555*side;
+ g.drawImage(FC,176,170,676,676,bx,by,side,side);
+}
 const d=KB.split('\nCẢNH: góc bàn phở')[0].replace(/^TÊN[\s\S]*?NGƯỜI KỂ: Tôi\n\n/,'');
 $('dau').textContent=d.trim();
 const loi=[];
@@ -62,12 +93,13 @@ try{
  const kb=docKB(KB);
  if(kb.bao.length)throw new Error('docKB: '+kb.bao.join(' | '));
  const id=(loai,ten)=>{const v=kb.tuVe.find(v=>v.loai===loai&&v.ten===ten);if(!v)throw new Error('không tìm thấy '+loai+': '+ten);return v.id};
- // NHÂN VẬT: ảnh chân dung 3D (anhVai) — cùng bộ máy dựng với nhân vật có sẵn
+ // NHÂN VẬT: chân dung 2D từ màu áo/tóc/da của vai đã ghép (CPU, không WebGL — không đơ trình duyệt)
  for(const ten of ['cô bán phở','chú bảo vệ']){
   const f=document.createElement('figure'),c=document.createElement('canvas');
-  try{const im=anhVai(id('nguoi',ten),216,384);c.width=216;c.height=384;c.getContext('2d').drawImage(im,0,0);}
-  catch(e){loi.push('nhân vật '+ten+': '+e.message);c.width=216;c.height=384;}
-  const k=document.createElement('figcaption');k.innerHTML=ten+'<br><small>id '+id('nguoi',ten)+' — '+ (NGHE_TU[ten]||'')+'</small>';
+  c.width=216;c.height=384;
+  try{_veNguoi(c.getContext('2d'),216,384,id('nguoi',ten));}
+  catch(e){loi.push('nhân vật '+ten+': '+e.message)}
+  const k=document.createElement('figcaption');k.innerHTML=ten+'<br><small>id '+id('nguoi',ten)+' — '+(NGHE_TU[ten]||'')+'</small>';
   f.append(c,k);$('nguoi').append(f);
  }
  // ĐỒ DÙNG: render 3D thật bằng hinhVat (CPU, nền trong suốt)
