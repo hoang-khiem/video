@@ -72,23 +72,15 @@ async function rawFile(env, path) {
 
 // Thứ tự nạp các tệp vẽ của Anime (phải khớp thứ tự cũ trong anime.html)
 const AM_JS_FILES = ['nguoi3d', 'mat', 'canh', 'phong', 'phongtro', 'nha', 'dien', 'vai', 'quanmi', 'do_vat', 'kho', 'canh_duhoc', 'canh_cotich', 'canh_cu', 'canh_them', 'cam_tay', 'khuon', 'cam_tay2', 'canh_khuon', 'hinh_do', 'dien_vien', 'may', 'ghep_vai', 've_them', 've_phang'];
-let AM_JS_CACHE = { at: 0, body: '', gz: null, etag: '' };
+let AM_JS_CACHE = { at: 0, body: '' };
 async function amBundle(env) {
-  if (AM_JS_CACHE.body && Date.now() - AM_JS_CACHE.at < 300000) return AM_JS_CACHE;
+  if (AM_JS_CACHE.body && Date.now() - AM_JS_CACHE.at < 300000) return AM_JS_CACHE.body;
   const rs = await Promise.all(AM_JS_FILES.map(f => rawFile(env, `anime/${f}.js`)));
   if (rs.some(r => !r.ok)) return null;
   const parts = await Promise.all(rs.map(r => r.text()));
   const body = parts.map(s => s.replace(/\s+$/, '')).join('\n;\n') + '\n';
-  let h = 2166136261;
-  for (let i = 0; i < body.length; i++) { h ^= body.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const etag = '"' + (h >>> 0).toString(36) + '-' + body.length.toString(36) + '"';
-  let gz = null;
-  try {
-    const st = new Response(body).body.pipeThrough(new CompressionStream('gzip'));
-    gz = await new Response(st).arrayBuffer();
-  } catch (e) {}
-  AM_JS_CACHE = { at: Date.now(), body, gz, etag };
-  return AM_JS_CACHE;
+  AM_JS_CACHE = { at: Date.now(), body };
+  return body;
 }
 
 // ---------- Claude viết kịch bản (cần CLAUDE_KEY) ----------
@@ -450,12 +442,10 @@ export default {
       // ---------- PHIM ANIME (vẽ bằng code) ----------
       // gộp 25 tệp vẽ thành một tệp: trang chỉ gửi 1 yêu cầu thay vì 25
       if (p === '/am/all.js') {
-        const b = await amBundle(env);
-        if (b == null) return new Response('Không có', { status: 502 });
-        const h = { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'private, max-age=300', etag: b.etag, vary: 'Accept-Encoding' };
-        if (req.headers.get('if-none-match') === b.etag) return new Response(null, { status: 304, headers: h });
-        if (b.gz && /gzip/.test(req.headers.get('accept-encoding') || '')) return new Response(b.gz, { headers: { ...h, 'content-encoding': 'gzip' } });
-        return new Response(b.body, { headers: h });
+        const js = await amBundle(env);
+        if (js == null) return new Response('Không có', { status: 502 });
+        // Không tự nén/304 thủ công ở đây: trình duyệt từng nhận lại bản gzip hỏng gây SyntaxError; Cloudflare tự nén khi gửi.
+        return new Response(js, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'private, max-age=300' } });
       }
       let am = p.match(/^\/am\/(?:([a-z0-9_]+)\.js|mau\/([a-z_]+)\.txt)$/);
       if (am) {
