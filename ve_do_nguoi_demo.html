@@ -39,7 +39,7 @@ NHẠC: tram_lang
 VAI: Tôi = nam đi làm thêm
 NGƯỜI KỂ: Tôi
 
-VẼ NGƯỜI: cô bán phở = cô hàng xóm, áo bà ba trắng, tạp dề #7a4a2c, tóc búi đen, mũ rơm
+VẼ NGƯỜI: cô bán phở = cô hàng xóm, áo bà ba trắng, tạp dề #7a4a2c, tóc búi đen
 VẼ NGƯỜI: chú bảo vệ = bảo vệ, sơ mi xanh dương, mũ kê pi xanh đậm, quần xanh đậm, đeo kính
 
 VẼ ĐỒ: tô phở | khuôn: bát | màu: #f4f0e6 #e2564a
@@ -85,8 +85,10 @@ function _veNguoi(g,w,h,id){
  else if(st===0){for(let i=0;i<7;i++){const a=Math.PI*(1.1+i*.13);g.beginPath();g.arc(hx+Math.cos(a)*rx*.8,hy+Math.sin(a)*ry*.72,rx*.34,0,7);g.fill()}}
  else if(st===3){g.beginPath();g.moveTo(hx-rx*1.1,hy-ry*.12);g.bezierCurveTo(hx-rx*1.18,hy-ry*1.36,hx+rx*1.18,hy-ry*1.36,hx+rx*1.1,hy-ry*.12);g.fill();g.beginPath();g.ellipse(hx-rx*.97,hy+ry*.45,rx*.25,ry*.85,0,0,7);g.fill();g.beginPath();g.ellipse(hx+rx*.97,hy+ry*.45,rx*.25,ry*.85,0,0,7);g.fill()}
  else if(st===4){g.beginPath();g.ellipse(hx,hy-ry*.82,rx*1.04,ry*.44,0,Math.PI,0);g.fill()}
- else{g.beginPath();g.moveTo(hx-rx*1.04,hy-ry*.08);g.bezierCurveTo(hx-rx*1.06,hy-ry*1.32,hx+rx*1.06,hy-ry*1.32,hx+rx*1.04,hy-ry*.08);g.bezierCurveTo(hx+rx*.76,hy-ry*.76,hx+rx*.2,hy-ry*.94,hx-rx*.2,hy-ry*.8);g.bezierCurveTo(hx-rx*.55,hy-ry*.66,hx-rx*.85,hy-ry*.5,hx-rx*1.04,hy-ry*.08);g.fill();}
- matNguoi('cuoi',{...(k.mat||{}),nx:.08});
+ else if(st!==7){g.beginPath();g.moveTo(hx-rx*1.04,hy-ry*.08);g.bezierCurveTo(hx-rx*1.06,hy-ry*1.32,hx+rx*1.06,hy-ry*1.32,hx+rx*1.04,hy-ry*.08);g.bezierCurveTo(hx+rx*.76,hy-ry*.76,hx+rx*.2,hy-ry*.94,hx-rx*.2,hy-ry*.8);g.bezierCurveTo(hx-rx*.55,hy-ry*.66,hx-rx*.85,hy-ry*.5,hx-rx*1.04,hy-ry*.08);g.fill();}
+ // vai nam chưa gán kieu thì lấy mặt nam (ria + nét trưởng thành), nữ giữ kieu:'me'
+ const nu=!!(k.nu||(k.mat||{}).nu);
+ matNguoi('cuoi',{kieu:nu?'me':'chu',...(k.mat||{}),nx:.08});
  const side=rx/.414,bx=hx-.497*side,by=hy-.555*side;
  g.drawImage(FC,176,170,676,676,bx,by,side,side);
  // tạp dề + mũ: phần vai đã ghép thêm vào lời tả

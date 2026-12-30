@@ -13,7 +13,7 @@ NHẠC: tram_lang
 VAI: Tôi = nam đi làm thêm
 NGƯỜI KỂ: Tôi
 
-VẼ NGƯỜI: cô bán phở = cô hàng xóm, áo bà ba trắng, tạp dề #7a4a2c, tóc búi đen, mũ rơm
+VẼ NGƯỜI: cô bán phở = cô hàng xóm, áo bà ba trắng, tạp dề #7a4a2c, tóc búi đen
 VẼ NGƯỜI: chú bảo vệ = bảo vệ, sơ mi xanh dương, mũ kê pi xanh đậm, quần xanh đậm, đeo kính
 
 VẼ ĐỒ: tô phở | khuôn: bát | màu: #f4f0e6 #e2564a
@@ -37,7 +37,9 @@ const nguoi=kb.tuVe.filter(v=>v.loai==='nguoi'),do_=kb.tuVe.filter(v=>v.loai==='
 assert.strictEqual(nguoi.length,2,'phải tự tạo 2 nhân vật, thực tế: '+nguoi.length);
 assert.strictEqual(do_.length,3,'phải tự tạo 3 đồ, thực tế: '+do_.length);
 assert.strictEqual(canh.length,1,'phải tự tạo 1 cảnh, thực tế: '+canh.length);
-for(const v of nguoi){const R=VAI[v.id];assert.ok(R&&R.tu,'nhân vật không nằm trong VAI: '+v.ten);assert.ok(R.ao&&R.toc_&&R.mu,'nhân vật thiếu áo/tóc/mũ: '+v.ten);}
+for(const v of nguoi){const R=VAI[v.id];assert.ok(R&&R.tu,'nhân vật không nằm trong VAI: '+v.ten);assert.ok(R.ao&&R.toc_,'nhân vật thiếu áo/tóc: '+v.ten);}
+{const bv=VAI[nguoi.find(v=>v.ten==='chú bảo vệ').id];assert.ok(bv.mu&&bv.mu.id==='kepi'&&!bv.nu,'bảo vệ phải đội mũ kê pi, là nam');
+ const cbp=VAI[nguoi.find(v=>v.ten==='cô bán phở').id];assert.ok(cbp.tap&&!cbp.mu&&cbp.nu,'cô bán phở: có tạp dề, không đội mũ, là nữ');}
 for(const v of do_){const D=VAT[v.id];assert.ok(D&&D.tu&&typeof D.ve==='function','đồ không nằm trong VAT hoặc thiếu ve: '+v.ten);}
 const sc=KHO[canh[0].id];assert.ok(sc&&sc.tu&&sc.dung&&sc.anh,'cảnh không dựng được hình: '+canh[0].ten);
 assert.ok(String(kb.vai['Cô bán phở']||'').startsWith('tu_'),'vai trong kịch bản phải trỏ vào nhân vật tự ghép: '+kb.vai['Cô bán phở']);
