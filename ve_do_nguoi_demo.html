@@ -1,0 +1,95 @@
+<!doctype html><html lang=vi><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Tự vẽ nhân vật & đồ dùng</title>
+<style>
+body{margin:0;background:#141824;color:#e8ecf4;font:15px/1.6 system-ui,Segoe UI,sans-serif;padding:26px 20px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px;color:#ffd48a}
+p.mo{color:#9aa7bd;margin:0 0 14px;max-width:860px}
+.wrap{max-width:1180px;margin:auto}
+pre{background:#0d1017;border:1px solid #2a3348;border-radius:12px;padding:14px 18px;font:13.5px/1.7 Consolas,monospace;color:#ffd48a;overflow-x:auto}
+.row{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+figure{margin:0;background:#1b2130;border:1px solid #2a3348;border-radius:14px;padding:10px;text-align:center}
+canvas{border-radius:8px;display:block;background:#000}
+canvas.sang{background:linear-gradient(#dfe9f2,#f6ead2)}
+figcaption{margin-top:8px;font-weight:700;font-size:13.5px;max-width:240px}
+small{color:#9aa7bd}
+#loi{color:#ff9a9a;white-space:pre-wrap}
+</style>
+<div class=wrap>
+<h1>Tự vẽ nhân vật &amp; đồ dùng — cũng chỉ là vài dòng chữ</h1>
+<p class=mo>Cả 3 thứ dưới đây <b>chưa tồn tại</b> trong phần mềm — máy tự dựng khi đọc kịch bản, không cần sửa code, không cần AI. Nhân vật: máy <b>ghép từ các bộ phận có sẵn</b> (kiểu người, áo, quần, tóc, mũ, kính, ria…) — cử động được như nhân vật thật. Đồ dùng: chọn <b>khuôn</b> có sẵn + màu + chữ in. Cảnh: đặt được cả đồ tự vẽ vào bên trong.</p>
+<pre id=dau></pre>
+<h2>Nhân vật — VẼ NGƯỜI: tên = lời tả (máy ghép, không vẽ)</h2>
+<div class=row id=nguoi></div>
+<h2>Đồ dùng — VẼ ĐỒ: tên | khuôn | màu | chữ (render 3D thật)</h2>
+<div class=row id=do></div>
+<h2>Cho đồ tự vẽ vào bối cảnh — dòng <code>đồ "tên" x z</code> trong VẼ CẢNH</h2>
+<div class=row id=canh></div>
+<h2>AI bận? Máy tự ghép mẫu chung (veMau)</h2>
+<pre id=mau></pre>
+<p><small>Các id <code>tu_…</code> chỉ sống trong bộ nhớ của phiên — kịch bản chỉ cần viết đúng tên, phần mềm tự tìm. Muốn lưu vĩnh viễn thì thêm vào kho như các cảnh/bộ phận có sẵn.</small></p>
+<p id=loi></p>
+</div>
+<script src=anime/nguoi3d.js></script><script src=anime/mat.js></script><script src=anime/canh.js></script><script src=anime/phong.js></script><script src=anime/phongtro.js></script><script src=anime/nha.js></script><script src=anime/dien.js></script><script src=anime/vai.js></script><script src=anime/quanmi.js></script>
+<script src=anime/do_vat.js></script><script src=anime/kho.js></script><script src=anime/canh_duhoc.js></script><script src=anime/canh_cotich.js></script><script src=anime/canh_cu.js></script><script src=anime/canh_them.js></script><script src=anime/cam_tay.js></script><script src=anime/khuon.js></script><script src=anime/cam_tay2.js></script><script src=anime/canh_khuon.js></script><script src=anime/hinh_do.js></script><script src=anime/dien_vien.js></script><script src=anime/may.js></script><script src=anime/ghep_vai.js></script><script src=anime/ve_them.js></script><script src=anime/ve_phang.js></script>
+<script>
+(()=>{
+const KB=`TÊN: Tô phở đêm
+KIỂU: một người kể
+NHẠC: tram_lang
+VAI: Tôi = nam đi làm thêm
+NGƯỜI KỂ: Tôi
+
+VẼ NGƯỜI: cô bán phở = cô hàng xóm, áo bà ba trắng, tạp dề #7a4a2c, tóc búi đen, mũ rơm
+VẼ NGƯỜI: chú bảo vệ = bảo vệ, sơ mi xanh dương, mũ kê pi xanh đậm, quần xanh đậm, đeo kính
+
+VẼ ĐỒ: tô phở | khuôn: bát | màu: #f4f0e6 #e2564a
+VẼ ĐỒ: hộp sữa | khuôn: hộp | màu: #ffffff #4fa3d8 | chữ: "SỮA"
+VẼ ĐỒ: thẻ học sinh | khuôn: thẻ | màu: #4fa3d8 #ffd35a | chữ: "HỌC SINH"
+
+VẼ CẢNH: góc bàn phở | trong nhà | đêm | sàn #a8683a gỗ đặt
+đồ "tô phở" 120 380
+đồ "hộp sữa" -80 420
+
+CẢNH: góc bàn phở
+KỂ: Buổi tối, tôi ngồi ăn tô phở nóng hổi ở góc bàn quen. | Tôi (bình thường, ngồi)
+KỂ: Cô bán phở múc thêm nước lèo, nói: "Uống đi kẻo lạnh." | Cô bán phở (vui, mời)
+KẾT: Tối nào cũng có một góc bàn chờ tôi quay lại.`;
+const $=i=>document.getElementById(i);
+const d=KB.split('\nCẢNH: góc bàn phở')[0].replace(/^TÊN[\s\S]*?NGƯỜI KỂ: Tôi\n\n/,'');
+$('dau').textContent=d.trim();
+const loi=[];
+try{
+ const kb=docKB(KB);
+ if(kb.bao.length)throw new Error('docKB: '+kb.bao.join(' | '));
+ const id=(loai,ten)=>{const v=kb.tuVe.find(v=>v.loai===loai&&v.ten===ten);if(!v)throw new Error('không tìm thấy '+loai+': '+ten);return v.id};
+ // NHÂN VẬT: ảnh chân dung 3D (anhVai) — cùng bộ máy dựng với nhân vật có sẵn
+ for(const ten of ['cô bán phở','chú bảo vệ']){
+  const f=document.createElement('figure'),c=document.createElement('canvas');
+  try{const im=anhVai(id('nguoi',ten),216,384);c.width=216;c.height=384;c.getContext('2d').drawImage(im,0,0);}
+  catch(e){loi.push('nhân vật '+ten+': '+e.message);c.width=216;c.height=384;}
+  const k=document.createElement('figcaption');k.innerHTML=ten+'<br><small>id '+id('nguoi',ten)+' — '+ (NGHE_TU[ten]||'')+'</small>';
+  f.append(c,k);$('nguoi').append(f);
+ }
+ // ĐỒ DÙNG: render 3D thật bằng hinhVat (CPU, nền trong suốt)
+ for(const ten of ['tô phở','hộp sữa','thẻ học sinh']){
+  const f=document.createElement('figure'),c=document.createElement('canvas');
+  c.width=240;c.height=240;c.className='sang';
+  try{c.getContext('2d').drawImage(hinhVat(id('do',ten),240),0,0);}catch(e){loi.push('đồ '+ten+': '+e.message)}
+  const k=document.createElement('figcaption');k.innerHTML=ten+'<br><small>id '+id('do',ten)+'</small>';
+  f.append(c,k);$('do').append(f);
+ }
+ // CẢNH: hinhCanh (CPU) — tô phở + hộp sữa đặt bên trong bằng dòng đồ "…"
+ {
+  const f=document.createElement('figure'),c=document.createElement('canvas');
+  c.width=352;c.height=626;
+  try{c.getContext('2d').drawImage(hinhCanh(id('canh','góc bàn phở'),352,626,{gio:'dem'}),0,0);}catch(e){loi.push('cảnh: '+e.message)}
+  const k=document.createElement('figcaption');k.innerHTML='góc bàn phở — đêm<br><small>id '+id('canh','góc bàn phở')+' — tối, có tô phở &amp; hộp sữa</small>';
+  f.append(c,k);$('canh').append(f);
+ }
+}catch(e){loi.push(e.message)}
+try{
+ $('mau').textContent='// kịch bản dùng tên chưa có mà AI chưa trả lời về => máy tự đoán:\nveMau({loai:"do",  ten:"chiếc ly"})   => '+veMau({loai:'do',ten:'chiếc ly'})+'\nveMau({loai:"nguoi",ten:"cô lao công"}) => '+veMau({loai:'nguoi',ten:'cô lao công'});
+}catch(e){loi.push('veMau: '+e.message)}
+if(loi.length)$('loi').textContent='Lỗi:\n'+loi.join('\n');
+})();
+</script>
