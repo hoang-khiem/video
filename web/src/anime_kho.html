@@ -117,7 +117,7 @@ const tron=(a,b,k)=>{const A=mau(a),B=mau(b);return A.map((v,i)=>v+(B[i]-v)*k)};
 const bam=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const rd=(n,h)=>((h=(Math.imul(h^(h>>>15),2246822507)+n*374761393)>>>0)/4294967296);
 
-// shortcut: hình xem trước là minh hoạ 2D theo tên/màu, không phải render WebGL thật (tránh treo Nguoi3D); nâng lên khi render WebGL nhanh lại.
+// shortcut: người/mặt/cử chỉ vẫn là minh hoạ 2D vẽ tay; cảnh đã render thật bằng hinhCanh (CPU) — không dùng WebGL vì Nguoi3D treo trên máy này.
 // ===== CẢNH: hình minh họa phẳng theo tên cảnh và buổi =====
 function veCanh(g,w,h,x){
  const idh=bam(x.id),H=u=>rd(u,idh);
@@ -318,7 +318,8 @@ function veDo(g,w,h,id){
 
 const veAnh=j=>{
  const {x,cv}=j,g=cv.getContext('2d'),w=cv.width,h=cv.height;
- if(j.nhom==='canh')veCanh(g,w,h,x);
+ // Cảnh: render thật bằng hinhCanh (CPU, cùng kiểu ảnh trang Máy vẽ/Kể chuyện); cảnh thiếu anh/dung hoặc lỗi thì mới dùng minh hoạ
+ if(j.nhom==='canh'){const K=KHO[x.id];if(K&&K.anh&&K.dung&&typeof hinhCanh==='function'){try{g.drawImage(hinhCanh(x.id,w,h,{gio:x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':''}),0,0);return}catch{}}veCanh(g,w,h,x)}
  else if(j.nhom==='nguoi')veNguoi(g,w,h,x.id);
  else if(j.nhom==='mat')veMat(g,w,h,x.code);
  else if(j.nhom==='cuchi')veCuChi(g,w,h,x.ten);

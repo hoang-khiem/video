@@ -71,7 +71,7 @@ async function rawFile(env, path) {
 }
 
 // Thứ tự nạp các tệp vẽ của Anime (phải khớp thứ tự cũ trong anime.html)
-const AM_JS_FILES = ['nguoi3d', 'mat', 'canh', 'phong', 'phongtro', 'nha', 'dien', 'vai', 'quanmi', 'do_vat', 'kho', 'canh_duhoc', 'canh_cotich', 'canh_cu', 'canh_them', 'cam_tay', 'khuon', 'cam_tay2', 'canh_khuon', 'hinh_do', 'dien_vien', 'may', 'ghep_vai', 've_them'];
+const AM_JS_FILES = ['nguoi3d', 'mat', 'canh', 'phong', 'phongtro', 'nha', 'dien', 'vai', 'quanmi', 'do_vat', 'kho', 'canh_duhoc', 'canh_cotich', 'canh_cu', 'canh_them', 'cam_tay', 'khuon', 'cam_tay2', 'canh_khuon', 'hinh_do', 'dien_vien', 'may', 'ghep_vai', 've_them', 've_phang'];
 let AM_JS_CACHE = { at: 0, body: '' };
 async function amBundle(env) {
   if (AM_JS_CACHE.body && Date.now() - AM_JS_CACHE.at < 300000) return AM_JS_CACHE.body;
@@ -310,7 +310,7 @@ export default {
     }
     try {
       // ---------- PHIM ANIME (vẽ bằng code) ----------
-      // gộp 24 tệp vẽ thành một tệp: trang chỉ gửi 1 yêu cầu thay vì 24
+      // gộp 25 tệp vẽ thành một tệp: trang chỉ gửi 1 yêu cầu thay vì 25
       if (p === '/am/all.js') {
         const js = await amBundle(env);
         if (js == null) return new Response('Không có', { status: 502 });
