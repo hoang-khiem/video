@@ -1,0 +1,22 @@
+# CHỈ DÙNG ĐỂ TEST LOCAL (wrangler dev). Không dùng khi deploy — deploy dùng wrangler.toml.
+# Giống wrangler.toml nhưng bỏ binding AI (muốn kết nối remote cần CLOUDFLARE_API_TOKEN).
+name = "video"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+REPO = "hoang-khiem/video"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[[durable_objects.bindings]]
+name = "AIPROXY"
+class_name = "AiProxy"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AiProxy"]

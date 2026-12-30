@@ -88,7 +88,7 @@ Không viết chìa khóa vào bất kỳ tệp nào trong kho.
 
 ### Bước 5. Đăng trang web
 
-Tab **Actions** → **Dang trang web** → **Run workflow**. Khi có dấu tích xanh, bấm vào lần chạy đó, mở mục **Dang web** để thấy địa chỉ, dạng `https://hdvetay.<tên-của-bạn>.workers.dev`.
+Tab **Actions** → **Dang trang web** → **Run workflow**. Khi có dấu tích xanh, bấm vào lần chạy đó, mở mục **Dang web** để thấy địa chỉ, dạng `https://video.<tên-của-bạn>.workers.dev`.
 
 Mở địa chỉ, nhập mật khẩu là dùng được. Từ đó, mỗi lần bạn sửa thư mục `web/` ở nhánh `main`, trang tự cập nhật.
 
