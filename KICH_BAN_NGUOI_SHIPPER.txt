@@ -1,0 +1,53 @@
+TÊN: Người Shipper Và Đơn Hàng Cuối Ngày
+KIỂU: một người kể
+NHẠC: tuoi_sang
+KHUNG: BỊ KHÁCH MẮNG VÌ GIAO HÀNG MUỘN | SỰ THẬT KHIẾN AI CŨNG LẶNG NGƯỜI
+VAI: Tôi = nam đi làm thêm; Shipper = người giao hàng; Bà = bà cụ; Bé trai = bé trai; Khách = tổng tài
+NGƯỜI KỂ: Tôi
+
+CẢNH: phố đêm
+KỂ: Đơn cuối cùng trong ngày. Chủ nhà hẹn trước mười hai giờ. Trễ một phút, coi như mất trắng. | NỔI BẬT: Shipper (mệt, chạy)
+KỂ: Shipper ôm hộp hàng, chạy băng qua phố. | Shipper (mệt, chạy)
+KỂ: Tôi tan ca lúc mười một giờ, đúng lúc đi ngang đây. | Tôi (bình thường, đút túi)
+KỂ: Rồi bà cụ ở kia, tự nhiên khuỵu xuống giữa phố. | Bà (đau, quỳ)
+KỂ: Đứa cháu trai chạy theo, vừa chạy vừa hét lên. | Bé trai (khóc, chạy)
+KỂ: Tôi đứng chết lặng. Chưa kịp hoàn hồn. | Tôi (sốc, ôm đầu)
+KỂ: Nhưng có một người lạ, không quen biết gì, vẫn phi xe tới. | Shipper (lo, quỳ)
+KỂ: Anh đặt hộp hàng xuống đất, quỳ xuống bên bà. | Shipper (lo, quỳ)
+KỂ: "Bác à? Bác có nghe cháu không? Bác ơi!" | Shipper (lo, nói)
+KỂ: Shipper gọi cấp cứu. Giọng bình tĩnh, từng chữ một. | HÌNH: điện thoại (GỌI CẤP CỨU)
+KỂ: Rồi anh nghiêng người, đưa cốc nước cho bà. | Shipper (lo, đưa tay)
+KỂ: Thằng bé ngồi bên bà, người còn run lẩy bẩy. | Bé trai (khóc, run)
+KỂ: Còn tôi, tôi đứng đó, tay chân cứng lại, không bước được bước nào. | Tôi (ái ngại)
+KỂ: Mười một giờ bốn bảy. Đơn hàng vẫn chưa giao. | HÌNH: đồng hồ
+
+CẢNH: phố đêm
+KỂ: Từ trong tòa nhà, một người đàn ông bước ra. | VÀO: Khách (giận, chỉ tay)
+KỂ: "Anh biết mấy giờ rồi không? Tôi chờ anh từ tám giờ tối!" | Khách (giận, chỉ tay, nói); Shipper (lạnh)
+KỂ: Shipper không nói gì. Anh chỉ nhìn về phía bà cụ. | Shipper (lạnh, khoanh tay)
+KỂ: "Tôi không quan tâm! Đơn này tôi hủy, tiền boa anh biến mất." | Khách (vênh, nói)
+KỂ: Anh ta nói xong, quay đi, không thèm nhìn mặt shipper. | HÌNH: tiền (BỊ TRỪ HẾT)
+KỂ: Tôi định lên tiếng. Nhưng thú thật, tôi cũng không biết nói sao. | Tôi (ái ngại)
+KỂ: Shipper vẫn im. Anh đứng đó, để cho anh ta mắng. | Shipper (lạnh, khoanh tay); Khách (giận, nói)
+KỂ: "Một phút cũng không được! Anh có biết cái đơn này quan trọng thế nào không?" | Khách (giận, chỉ tay, nói)
+
+CẢNH: phố đêm
+KỂ: Đúng lúc đó, cách đó không xa, bà cụ ho nhẹ. | Bà (ngơ)
+KỂ: Bà mở mắt, nhìn thấy thằng cháu trai đang khóc. | Bà (ngơ); Bé trai (khóc)
+KỂ: "Bà, bà tỉnh rồi!" | Bé trai (khóc, nói)
+KỂ: Bà cụ nắm lấy tay shipper: "Cảm ơn cháu, nếu không có cháu thì không biết thế nào rồi." | Bà (ấm áp, nói); Shipper (lạnh)
+KỂ: Thằng bé sụt sịt: "Chú ấy gọi cấp cứu đó bà. Chú ở lại với bà từ nãy giờ đó." | Bé trai (khóc, nói); Bà (ấm áp)
+KỂ: Rồi anh ta nghe thấy. | Khách (ngơ)
+KỂ: Quay lại. Nhìn bà cụ. Nhìn thằng bé. Rồi nhìn xuống shipper. | Khách (ngơ); Shipper (lạnh)
+KỂ: Mặt anh ta đổi màu. Không còn giận nữa. | Khách (buồn)
+KỂ: Shipper cầm lại hộp hàng, im lặng đưa cho anh ta. | Shipper (lạnh, đưa tay)
+KỂ: Anh ta cầm lấy. Hai người không nói với nhau một lời. | Khách (buồn, cầm đơn hàng)
+KỂ: Rồi shipper quay lưng. | Shipper (lạnh, quay lưng)
+KỂ: Anh bước đi, không thanh minh, không xin lỗi. | Shipper (lạnh, đi)
+KỂ: Bà cụ, thằng bé, và anh ta — vẫn đứng lặng giữa phố đêm. | Bà (ấm áp); Bé trai (khóc); Khách (buồn)
+KỂ: Nếu là hôm đó, tôi có dừng lại không?
+KẾT: Bạn đã bao giờ | vội phán xét một người | mà không biết sự thật sau lưng họ?
+
+BÀI ĐĂNG:
+FACEBOOK: Đơn cuối cùng trong ngày. Anh shipper trễ vì đã dừng lại khi một bà cụ ngã giữa phố. Khi sự thật được nói ra, không ai mắng thêm được câu nào nữa. Bạn đã bao giờ vội phán xét ai đó mà không biết câu chuyện của họ? Kể thật đi. (Câu chuyện hư cấu)
+TIKTOK: Shipper trễ đơn vì cứu bà cụ — sự thật khiến cả phố lặng người. #shipper #cauchuyen #duhocdailoan
