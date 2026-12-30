@@ -5,9 +5,7 @@ python anime/lam_phim.py --phan tam k              dựng khúc hình thứ k ->
 python anime/lam_phim.py --ghep tam out            ghép hình + tiếng -> out/<tên>.mp4, info.json
 FAKE_TTS=1: thử nhanh không cần giọng."""
 import base64, glob, json, os, re, subprocess, sys, threading, time, traceback, unicodedata
-import numpy as np
 O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
-from playwright.sync_api import sync_playwright
 FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = 24; KHUC = float(os.environ.get('GIAY_KHUC', '6'))
 log = lambda *a: print(*a, flush=True)
 def mo(p):
@@ -20,8 +18,11 @@ def mo(p):
     pg = b.new_page(); pg.set_default_timeout(0); loi = []; pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto(f'file://{O}/phim.html'); pg.evaluate('san()'); return b, pg, loi
 DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}"
 def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None}
-def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
+def nhanh(x, k, sr):
+    import numpy as np
+    return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
 def giong(job, tam):
+    from playwright.sync_api import sync_playwright
     import dung_phim as D
     t0 = time.time(); os.makedirs(tam, exist_ok=True)
     with sync_playwright() as p:
@@ -46,11 +47,12 @@ def canh_treo():
             if time.time() - m[0] > m[1]: log(f'Bị treo {m[1]} giây, bỏ lượt này'); os._exit(3)
     threading.Thread(target=f, daemon=True).start(); return m
 def phan(tam, k):
+    from playwright.sync_api import sync_playwright
     nhip = canh_treo()
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
     with sync_playwright() as p:
         b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('async ([d,e])=>{await dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
-        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
+        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'ultrafast', ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, c):
             f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.93)", i / FPS).split(',')[1])); nhip[:] = [time.time(), 45]
             if (i - a) % 24 == 0: log(f'khúc {k}: {i - a}/{c - a} ({time.time() - t0:.0f}s)')
@@ -67,6 +69,7 @@ XEM = '''async ([s,o,b])=>{const kb=docKB(s,o);if(!kb.loi.length)return null;awa
  const S=TL_.shots.filter(s=>s.t1-s.t0>.7).slice(0,60),V=kb.tuVe.slice(0,12),n=S.length+V.length,cot=6,w=360,h=640,a=cvs(cot*w,Math.ceil(n/cot)*h),g=a.getContext('2d');window.XT={S,V,cot,w,h,a,g};return{n:S.length,ve:V.map(v=>v.id),cot,tong:n,ten:kb.ten};}'''
 XEM1 = '''i=>{const{S,V,cot,w,h,g}=XT,x=i%cot*w,y=(i/cot|0)*h;if(i<S.length){const s=S[i];veKB(s.t0+(s.t1-s.t0)*.6);g.drawImage(C,x,y,w,h);}else{const v=V[i-S.length];if(v.loai==='nguoi')g.drawImage(anhVai(v.id,w,h),x,y,w,h);else if(v.loai==='do'){g.fillStyle='#efe3ce';g.fillRect(x,y,w,h);g.drawImage(anhVat(v.id,360),x,y+(h-w)/2,w,w);}else{xemCanh(v.id,undefined,1,0);g.drawImage(C,x,y,w,h);}}}'''
 def xem(job, out):
+    from playwright.sync_api import sync_playwright
     nhip = canh_treo(); os.makedirs(out, exist_ok=True); t0 = time.time()
     with sync_playwright() as p:
         b, pg, loi = mo(p); k = pg.evaluate(XEM, [job['script'], tuy(job), 0])

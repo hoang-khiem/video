@@ -25,18 +25,18 @@ jobs:
     outputs:
       viec: ${{ steps.viec.outputs.viec }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Nho thu vien
         id: venv
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/venv
           key: kc-venv-${{ runner.os }}-py312-${{ hashFiles('ke_chuyen/requirements.txt') }}-v1
       - name: Nho mo hinh giong doc
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cache/huggingface
@@ -46,7 +46,7 @@ jobs:
       - id: may
         run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Nho goi cai san
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         timeout-minutes: 3
         with:
           path: ~/deb
@@ -64,6 +64,7 @@ jobs:
           JOB: ${{ inputs.job }}
           SO_LUOT: "2"
           BO_VE: egl
+          GIAY_KHUC: "3"
         run: |
           printf '%s' "$JOB" > job.json
           ~/venv/bin/python -u anime/lam_phim.py --giong job.json tam
@@ -71,12 +72,12 @@ jobs:
         run: |
           echo "viec=$(cat tam/viec.json)" >> "$GITHUB_OUTPUT"
           mkdir gui && cp tam/du_lieu.json tam/tieng.m4a tam/bia_doc.jpg gui/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: goc
           path: gui
           retention-days: 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: loi
@@ -94,33 +95,34 @@ jobs:
         k: ${{ fromJSON(needs.giong.outputs.viec) }}
     steps:
       - id: ma
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         timeout-minutes: 2
         continue-on-error: true
       - if: steps.ma.outcome != 'success'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         timeout-minutes: 3
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: goc
           path: tam
       - id: may
         run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Nho goi cai san
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         timeout-minutes: 3
         with:
           path: ~/deb
           key: am-deb-${{ steps.may.outputs.ban }}-v1
       - name: Cai ffmpeg, phong chu, bo ve
         run: |
-          bash .github/cai_goi.sh
-          for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
+          bash .github/cai_goi.sh & p=$!
+          ok=0; for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && ok=1 && break; done
+          wait $p && [ $ok = 1 ]
       - name: Ve hinh
         run: |
           # lỡ mất bộ vẽ hoặc bị treo thì vẽ lại khúc này bằng bộ vẽ kia
           for v in egl vulkan egl; do BO_VE=$v timeout 600 python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }} && exit 0; echo "Vẽ lại"; pkill -9 -f chrom || true; pkill -9 ffmpeg || true; done; exit 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: hinh-${{ matrix.k }}
           path: tam/hinh_*.mp4
@@ -132,15 +134,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: tam
           merge-multiple: true
       - id: may
         run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Nho goi cai san
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         timeout-minutes: 3
         with:
           path: ~/deb
@@ -148,7 +150,6 @@ jobs:
       - name: Ghep phim
         run: |
           bash .github/cai_goi.sh
-          for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
           mkdir -p out
           if [ -f tam/du_lieu.json ]; then python3 -u anime/lam_phim.py --ghep tam out; elif [ -f tam/info.json ]; then cp tam/info.json out/; fi
       - name: Dua phim len
