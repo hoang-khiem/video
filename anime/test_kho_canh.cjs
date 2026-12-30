@@ -15,5 +15,16 @@ for(const [id,c] of Object.entries(KHO)){
  assert.ok(c.dung||c.luoi,'cảnh không render được bằng hinhCanh (thiếu dung+luoi): '+id+' — '+c.ten);
  loai.push(c.dung?'dung':c.luoi?'luoi':'?');
 }
-assert.ok(/K\.luoi\|\|K\.anh\|\|K\.dung/.test(fs.readFileSync(path.join(__dirname,'..','web','src','anime_kho.html'),'utf8')),'trang Kho phải dùng hinhCanh cho cả cảnh chỉ có dung()');
+const web=path.join(__dirname,'..','web','src');
+assert.ok(/K\.luoi\|\|K\.anh\|\|K\.dung/.test(fs.readFileSync(path.join(web,'anime_kho.html'),'utf8')),'trang Kho phải dùng hinhCanh cho cả cảnh chỉ có dung()');
+// trang Kho vẽ cảnh ở worker nền, và bộ vẽ chỉ chạy sau khi màn hình tải tan hẳn
+const worker=fs.readFileSync(path.join(base,'ve_kho_worker.js'),'utf8');
+new vm.Script(worker,{filename:'ve_kho_worker.js'});
+assert.ok(worker.includes("importScripts('/am/all.js')"),'worker phải nạp bộ vẽ');
+const mh=fs.readFileSync(path.join(web,'man_hinh.html'),'utf8');
+assert.ok(mh.includes('window.manHinhXong')&&mh.includes('xong()'),'man_hinh phải báo khi tan xong');
+for(const f of ['anime.html','anime_kho.html']){
+ const h=fs.readFileSync(path.join(web,f),'utf8');
+ assert.ok(!h.includes('defer src=/am/all.js')&&h.includes("fetch('/am/all.js?v=2')")&&h.includes('window.manHinhXong'),f+' phải tải bộ vẽ sau màn hình tải');
+}
 console.log('OK:',Object.keys(KHO).filter(k=>!KHO[k].tu).length,'cảnh đều render được bằng hinhCanh ('+loai.filter(x=>x==='dung').length+' dung, '+loai.filter(x=>x==='luoi').length+' luoi)');

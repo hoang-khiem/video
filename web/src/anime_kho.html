@@ -50,7 +50,10 @@ main{max-width:1180px;margin:auto;padding:14px 14px 110px}
  <div id=luoi></div>
 </main>
 <div id=bao role=status aria-live=polite></div>
-<script defer src=/am/all.js?v=2></script>
+<script>
+// Tải sẵn bộ vẽ nhưng chỉ chạy sau khi màn hình tải tan hẳn để hiệu ứng tải không bị khựng
+window.AM_JS=(()=>{const d=document;return fetch('/am/all.js?v=2').then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(t=>(window.manHinhXong||Promise.resolve()).then(()=>{const s=d.createElement('script');s.textContent=t;d.head.append(s)}))})();
+</script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -102,7 +105,7 @@ function veTab(){
 // mỗi thẻ chỉ vẽ khi cuộn tới, vẽ lần lượt từng hình để trang không đứng
 function datLai(){
  if(io){io.disconnect();io=null}
- hang=[];vong++;const v=vong,L=$('luoi');L.replaceChildren();
+ hang=[];vong++;xoaHangCanh();const v=vong,L=$('luoi');L.replaceChildren();
  const tu=bo($('tim').value),ds=(muc[nhom]||[]).filter(x=>!tu||bo(x.ten).includes(tu)||bo(x.ghi).includes(tu));
  $('tt').textContent=ds.length+' mục'+(tu?' khớp "'+$('tim').value.trim()+'"':'');
  if(!ds.length){L.append(el('p','trong','Không có mục nào khớp. Thử từ khóa khác.'));return}
@@ -334,22 +337,79 @@ function veDo(g,w,h,id){
  }
 }
 
+// Cảnh thật (hinhCanh) rất nặng: vẽ ở Web Worker để khung hình tải/cuộn không bị đơ.
+const ANH_CANH={},CANH_HONG={};
+let choCanh={},dangCanh={},ridTu=0,workerCanh=null,workerHong=0;
+function xoaHangCanh(){choCanh={};dangCanh={};if(workerCanh){try{workerCanh.postMessage({xoa:1})}catch{}}}
+function veCanhXong(j,im){
+ if(!j||j.v!==vong||!j.cv.isConnected)return;
+ try{j.cv.getContext('2d').drawImage(im,0,0);j.cv.classList.add('xong')}catch{}
+}
+function veCanhTrucTiep(j){
+ const {x,cv}=j,g=cv.getContext('2d'),w=cv.width,h=cv.height;
+ const gio=x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':'',key=x.id+'|'+w+'x'+h+'|'+gio;
+ if(!CANH_HONG[key]){try{const im=hinhCanh(x.id,w,h,{gio});ANH_CANH[key]=im;g.drawImage(im,0,0);cv.classList.add('xong');return}catch{CANH_HONG[key]=1}}
+ veCanh(g,w,h,x);cv.classList.add('xong');
+}
+function layWorkerCanh(){
+ if(workerCanh!==null)return workerCanh;
+ if(workerHong||typeof Worker!=='function'||typeof OffscreenCanvas==='undefined')return workerCanh=0;
+ try{
+  const w=new Worker('/am/ve_kho_worker.js');
+  w.onmessage=e=>{
+   const m=e.data;if(!m||!m.k)return;
+   const key=m.k,rid=m.rid,ds=choCanh[key];
+   if(m.bmp){
+    ANH_CANH[key]=m.bmp;
+    if(dangCanh[key]===rid)delete dangCanh[key];
+    delete choCanh[key];
+    if(ds)for(const j of ds)veCanhXong(j,m.bmp);
+   }else if(m.loi){
+    if(dangCanh[key]===rid)delete dangCanh[key];
+    delete choCanh[key];
+    CANH_HONG[key]=1;
+    if(ds)for(const j of ds)veCanhTrucTiep(j);
+   }
+  };
+  w.onerror=()=>{
+   workerHong=1;workerCanh=0;
+   const ds=Object.values(choCanh).flat();choCanh={};dangCanh={};
+   for(const j of ds)veCanhTrucTiep(j);
+  };
+  return workerCanh=w;
+ }catch{return workerCanh=0}
+}
+function xinCanh(j,key,id,w,h,gio){
+ const wkr=layWorkerCanh();
+ if(!wkr){veCanhTrucTiep(j);return}
+ (choCanh[key]||(choCanh[key]=[])).push(j);
+ if(dangCanh[key])return;
+ const rid=++ridTu;dangCanh[key]=rid;
+ try{wkr.postMessage({k:key,rid,id,w,h,gio})}catch{delete dangCanh[key];veCanhTrucTiep(j)}
+}
 const veAnh=j=>{
  const {x,cv}=j,g=cv.getContext('2d'),w=cv.width,h=cv.height;
- // Cảnh: render thật bằng hinhCanh (CPU) cho mọi cảnh có lưới 3D/ảnh atl/dung(); riêng Cánh đồng là cảnh vẽ 2D riêng (nen) nên dùng minh hoạ.
- if(j.nhom==='canh'){const K=KHO[x.id];if(K&&x.id!=='canh_dong'&&(K.luoi||K.anh||K.dung)&&typeof hinhCanh==='function'){try{g.drawImage(hinhCanh(x.id,w,h,{gio:x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':''}),0,0);return}catch{}}veCanh(g,w,h,x)}
+ // Cảnh: render thật bằng hinhCanh cho mọi cảnh có lưới 3D/ảnh atl/dung(); riêng Cánh đồng là cảnh vẽ 2D riêng (nen) nên dùng minh hoạ.
+ if(j.nhom==='canh'){const K=KHO[x.id];if(K&&x.id!=='canh_dong'&&(K.luoi||K.anh||K.dung)&&typeof hinhCanh==='function'){
+   const gio=x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':'',key=x.id+'|'+w+'x'+h+'|'+gio,im=ANH_CANH[key];
+   if(im){g.drawImage(im,0,0);return true}
+   if(!CANH_HONG[key]&&!workerHong&&typeof Worker==='function'&&typeof OffscreenCanvas!=='undefined'){xinCanh(j,key,x.id,w,h,gio);return false}
+   veCanhTrucTiep(j);return true;
+  }veCanh(g,w,h,x);return true}
  else if(j.nhom==='nguoi')veNguoi(g,w,h,x.id);
  else if(j.nhom==='mat')veMat(g,w,h,x.code);
  else if(j.nhom==='cuchi')veCuChi(g,w,h,x.ten);
  else if(j.nhom==='vat')veDo(g,w,h,x.id);
+ return true;
 };
+let daSanSang=0;
 async function chay(){
- if(dang)return;dang=1;
+ if(dang||!daSanSang)return;dang=1;
  try{
   let t0=performance.now();
   while(hang.length){
    const j=hang.shift();
-   if(j.v===vong&&j.cv.isConnected){try{veAnh(j)}catch(e){}j.cv.classList.add('xong')}
+   if(j.v===vong&&j.cv.isConnected){let xong=true;try{xong=veAnh(j)!==false}catch{}if(xong)j.cv.classList.add('xong')}
    if(performance.now()-t0>8){await new Promise(r=>setTimeout(r,0));t0=performance.now()}
   }
  }finally{dang=0}
@@ -369,10 +429,16 @@ const khoi=()=>{
  if(typeof KHO==='undefined'||typeof VAI==='undefined'||typeof CUCHI==='undefined'||typeof VAT==='undefined'||typeof matNguoi!=='function'||typeof Luoi!=='function'){
   $('tt').textContent='Trang chưa tải được phần vẽ hình. Hãy tải lại trang (F5) hoặc kiểm tra mạng.';return;
  }
- try{dungMuc();veTab();datLai();(window.requestIdleCallback||(f=>setTimeout(f,300)))(themNghe)}catch(e){$('tt').textContent='Có lỗi khi mở kho hình: '+e.message}
+ try{
+  dungMuc();veTab();datLai();
+  daSanSang=1;chay();
+  (window.requestIdleCallback||(f=>setTimeout(f,400)))(themNghe);
+ }catch(e){$('tt').textContent='Có lỗi khi mở kho hình: '+e.message}
 };
 $('tim').addEventListener('input',()=>{clearTimeout(henTim);henTim=setTimeout(datLai,180)});
-document.readyState==='loading'?addEventListener('DOMContentLoaded',khoi):khoi();
+const batDau=()=>document.readyState==='loading'?addEventListener('DOMContentLoaded',khoi):khoi();
+if(window.AM_JS)window.AM_JS.then(batDau).catch(()=>{$('tt').textContent='Trang chưa tải được phần vẽ hình. Hãy tải lại trang (F5) hoặc kiểm tra mạng.'});
+else batDau();
 })()
 </script>
 </body></html>
