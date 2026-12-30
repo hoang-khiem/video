@@ -63,9 +63,10 @@ jobs:
       - name: Doc loi
         env:
           JOB: ${{ inputs.job }}
-          SO_LUOT: "2"
+          # đọc 1 lượt trước; câu nghe chưa rõ tự đọc lại thêm (doc_giong)
+          SO_LUOT: "1"
           BO_VE: egl
-          GIAY_KHUC: "3"
+          GIAY_KHUC: "2"
           GH_TOKEN: ${{ github.token }}
         run: |
           printf '%s' "$JOB" > job.json
