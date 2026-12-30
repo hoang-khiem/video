@@ -165,6 +165,7 @@ html[data-theme=dark] .trang-anime #amloatDs .loi{color:#fca5a5}
 .trang-anime #viec span{font-size:13px;color:var(--phu)}
 .trang-anime #viec i{display:block;height:6px;border-radius:6px;background:var(--lab2);overflow:hidden;margin-top:12px}
 .trang-anime #viec i::after{content:"";display:block;width:35%;height:100%;border-radius:6px;background:var(--xanh);animation:chay 1.8s ease-in-out infinite alternate}
+.trang-anime #viec i.co::after{width:var(--p,0%);animation:none;transition:width .6s ease}
 @keyframes chay{to{transform:translateX(186%)}}
 @media(prefers-reduced-motion:reduce){.trang-anime #viec i::after{animation:none;width:100%;opacity:.5}}
 .trang-anime #ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
@@ -491,9 +492,10 @@ async function xemMayChu(){dangve=1;const kb0=$('kb').value,D=$('anhs'),lo=$('th
 // ---- dựng phim
 let dangdung=false,hentt=0
 const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
-function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
+function tg(x){if(x==null)return'';if(x<60)return'dưới 1 phút';const m=Math.round(x/60);return m<60?m+' phút':Math.floor(m/60)+' giờ '+(m%60)+' phút'}
+function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||'';const b=$('viec').querySelector('i');b.hidden=!t;b.classList.remove('co');b.style.removeProperty('--p')}
 async function theo(id){clearTimeout(hentt);dangdung=true;$('go').disabled=true;$('go').textContent='Đang dựng một phim';try{const s=await api('/api/am/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){nho('amjob',null);dangdung=false;$('go').disabled=!kbo;$('go').textContent='Dựng phim';viec();if(s.state==='xong'){noi('Phim đã xong');dsphim()}else{viec('Phim chưa dựng được',s.error);$('viec').querySelector('i').hidden=true}return}
- const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;$('viec').querySelector('i').hidden=false;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}hentt=setTimeout(()=>theo(id),9000)}
+ const da=s.da!=null?s.da:(s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/1000)):0),tien=s.state==='dang'&&s.tien?s.tien:0,con=s.state==='dang'&&s.con_lai!=null?s.con_lai:null;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim${tien?` ${tien}%`:''}, đã ${tg(da)}`,s.state==='dang'&&con!=null?`Còn khoảng ${tg(con)}. Bạn có thể tắt trang, lát mở lại vẫn thấy.`:'Bạn có thể tắt trang, lát mở lại vẫn thấy.');const b=$('viec').querySelector('i');b.hidden=false;if(tien){b.classList.add('co');b.style.setProperty('--p',tien+'%')}}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}hentt=setTimeout(()=>theo(id),9000)}
 $('go').onclick=async()=>{if(!kbo)return;if(kbo.thieu.length&&!confirm('Còn '+kbo.thieu.length+' thứ máy chưa vẽ xong ('+kbo.thieu.map(x=>x.ten).join(', ')+'). Vẫn dựng phim với cảnh gần giống?'))return;if(kbo.bao.length&&!confirm(`Còn ${kbo.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{const d=await api('/api/am/tao',{script:$('kb').value,che,nhac:$('nhac').value,giong_ke:$('giongke').value});nho('amjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
 // ---- tạo nhiều video tự động liên tiếp
 function tachLoat(s){ // tách nhiều kịch bản: theo dòng ===== hoặc mỗi dòng TÊN: mới
@@ -516,7 +518,7 @@ function veLoat(ds){const D=$('amloatDs');D.replaceChildren();if(!ds.length){$('
   if(x.st==='xong'){s.className='xong';s.textContent='Đã xong';const h=el('div','hang'),a=el('a','nut','Xem phim'),t=el('a','nut','Lưu vào máy');a.href='/am/v/'+x.id;a.target='_blank';a.rel='noopener';t.href='/am/v/'+x.id+'/tai';h.append(a,t);b.append(h)}
   else if(x.st==='loi'){s.className='loi';s.textContent='Lỗi: '+(x.err||'máy dựng báo lỗi')}
   else if(x.st==='cho')s.textContent='Đang chờ máy dựng…';
-  else if(x.st==='dang')s.textContent='Đang dựng phim…';
+  else if(x.st==='dang')s.textContent='Đang dựng phim…'+(x.tien?` ${x.tien}%`:'')+(x.con!=null?` · còn khoảng ${tg(x.con)}`:'');
   else s.textContent='Chờ tới lượt';
   r.append(b);D.append(r)
  }
@@ -535,7 +537,7 @@ async function chayLoat(){if(loatChay)return;loatChay=1;try{
    veLoat(docLoat());await nghiLoat(1500);continue
   }
   let coXong=0;
-  for(const x of active){try{const d=await api('/api/am/trangthai/'+x.id);if(d.state==='xong'&&x.st!=='xong')coXong=1;suaLoat(x.k,y=>{if(y.st==='xong'||y.st==='loi')return;y.st=d.state==='xong'?'xong':d.state==='loi'?'loi':d.state==='dang'?'dang':'cho';if(d.state==='loi')y.err=d.error||'Máy dựng báo lỗi'})}catch(e){/* mạng chập chờn, thử lại sau */}}
+  for(const x of active){try{const d=await api('/api/am/trangthai/'+x.id);if(d.state==='xong'&&x.st!=='xong')coXong=1;suaLoat(x.k,y=>{if(y.st==='xong'||y.st==='loi')return;y.st=d.state==='xong'?'xong':d.state==='loi'?'loi':d.state==='dang'?'dang':'cho';y.tien=d.state==='dang'&&d.tien?d.tien:0;y.con=d.state==='dang'&&d.con_lai!=null?d.con_lai:null;if(d.state==='loi')y.err=d.error||'Máy dựng báo lỗi'})}catch(e){/* mạng chập chờn, thử lại sau */}}
   const sau=docLoat();veLoat(sau);if(coXong)dsphim();
   if(sau.some(x=>x.id&&x.st!=='xong'&&x.st!=='loi'))await nghiLoat(9000)
  }

@@ -359,6 +359,37 @@ async function phatAm(env) {
 
 
 
+// Tiến trình (%) và thời gian còn lại ước tính cho phim Anime, dựa trên các job của GitHub Actions.
+function tinhTienAm(jobs, da, bayGio = Date.now()) {
+  da = Math.max(0, Number(da) || 0);
+  const lay = re => jobs.find(j => re.test(j.name || ''));
+  const gj = lay(/^giong\b/), cj = lay(/^ghep\b/), hj = jobs.filter(j => /^hinh\b/.test(j.name || ''));
+  const mocCua = x => { const t = Date.parse(x || ''); return Number.isFinite(t) ? t : bayGio; };
+  const tienJob = (j, ten, truoc, sau, giayChinh) => {
+    if (!j) return 0;
+    if (j.status === 'completed') return 1;
+    if (j.status !== 'in_progress') return 0;
+    const ds = j.steps || [], s = ds.find(x => (x.name || '').includes(ten));
+    if (s && s.status === 'completed') return sau;
+    if (s && s.status === 'in_progress') {
+      const giay = Math.max(0, (bayGio - mocCua(s.started_at || j.started_at)) / 1000);
+      return truoc + (sau - truoc) * Math.min(1, giay / giayChinh);
+    }
+    const giay = Math.max(0, (bayGio - mocCua(j.started_at)) / 1000);
+    return Math.min(truoc, truoc * giay / 90);
+  };
+  const giong = gj ? tienJob(gj, 'Doc loi', .15, .9, 120) : (hj.length || cj ? 1 : 0);
+  const hinh = hj.length ? hj.reduce((s, j) => s + tienJob(j, 'Ve hinh', .2, .9, 90), 0) / hj.length : 0;
+  const ghep = tienJob(cj, 'Ghep phim', .3, .9, 30);
+  let p;
+  if (hj.length) p = 12 * giong + 80 * hinh + 8 * ghep;
+  else if (cj) p = 12 * giong + 80 + 8 * ghep;
+  else p = 12 * giong;
+  p = Math.max(1, Math.min(99, Math.round(p)));
+  const con_lai = p >= 8 ? Math.max(15, Math.round(da * (100 - p) / p)) : null;
+  return { tien: p, da: Math.round(da), con_lai };
+}
+
 // ---------- trạng thái một video ----------
 async function status(env, id, loai = 'job', wf = WF) {
   const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
@@ -381,7 +412,13 @@ async function status(env, id, loai = 'job', wf = WF) {
       ? 'GitHub Actions không chạy được (kho riêng tư cần thanh toán, hãy đặt kho ở chế độ Public).'
       : 'Máy dựng gặp lỗi. Mở mục Actions trên GitHub để xem chi tiết.', url: run.html_url };
   }
-  return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, since: run.run_started_at || run.created_at };
+  const since = run.run_started_at || run.created_at;
+  const t0 = Date.parse(since), da = Number.isFinite(t0) ? Math.max(0, Math.round((Date.now() - t0) / 1000)) : 0;
+  if (loai === 'am' && run.status === 'in_progress') {
+    const js = await ghJson(env, `/actions/runs/${run.id}/jobs?per_page=100`);
+    if (js && js.jobs && js.jobs.length) return { state: 'dang', url: run.html_url, since, ...tinhTienAm(js.jobs, da) };
+  }
+  return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, since, da };
 }
 
 async function videoProxy(req, env, id, dl, loai = 'job') {
