@@ -54,7 +54,7 @@ const bo=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replac
 const COT=/^(trai_ngheo|co_tam|co_cam|di_ghe|but|vua|hoang_hau|hoang_tu|cong_chua|linh|phu_ong|me_ngheo|yeu_quai)$/;
 const NETDS=[['n','Bình thường'],['cuoi','Cười'],['het','Mừng rỡ'],['buon','Buồn'],['khoc','Khóc'],['gian','Giận'],['ngac','Ngạc nhiên'],['lanh','Lạnh'],['vua','Vênh']];
 const NHOM=[['canh','Cảnh'],['nguoi','Người'],['mat','Mặt'],['cuchi','Cử chỉ'],['vat','Đồ']];
-let muc={},hang=[],dang=0,vong=0,io=null,nhom='canh',henTim=0,henBao=0;
+let muc={},hang=[],dang=0,vong=0,io=null,nhom='canh',henTim=0,henBao=0,daNghe=0;
 
 function dungMuc(){
  const canh=Object.entries(KHO).filter(([,c])=>!c.tu).map(([id,c])=>({id,ten:c.ten,buoi:(c.buoi&&c.buoi[0])||'sang',nt:c.ngoaiTroi,ghi:c.kenh==='cotich'?'Cảnh cổ tích':'Cảnh',chu:'\nCẢNH: '+c.ten+'\n'}));
@@ -65,21 +65,21 @@ function dungMuc(){
  const vat=Object.values(VAT).filter(v=>!v.tu).map(v=>({id:v.id,ten:v.ten,chu:v.cam==='dat'?'\nĐẶT: '+v.ten+'\n':'cầm '+v.ten,ghi:v.cam==='dat'?'Đặt trong cảnh':'Cầm tay'}));
  muc={canh,nguoi,mat,cuchi,vat};
 }
-// ghepVai cho cả trăm nghề khá nặng: tính sau khi trang đã hiện
+// ghepVai cho cả trăm nghề khá nặng (~1,5 giây): chỉ tính khi mở tab Người
 function themNghe(){
- const da=new Set(muc.nguoi.map(x=>x.id)),ten=new Set(muc.nguoi.map(x=>bo(x.ten)));let them=0;
+ if(daNghe)return;daNghe=1;
+ const da=new Set(muc.nguoi.map(x=>x.id)),ten=new Set(muc.nguoi.map(x=>bo(x.ten)));
  for(const t of Object.keys(NGHE)){
   if(ten.has(bo(t)))continue;
   let id='';try{id=ghepVai(t,t).id}catch{}
-  if(id&&!da.has(id)){da.add(id);ten.add(bo(t));muc.nguoi.push({id,ten:t,chu:t,ghi:'Nghề, kiểu người'});them++;}
+  if(id&&!da.has(id)){da.add(id);ten.add(bo(t));muc.nguoi.push({id,ten:t,chu:t,ghi:'Nghề, kiểu người'});}
  }
- if(them){veTab();if(nhom==='nguoi'&&!$('tim').value.trim())datLai()}
 }
 function veTab(){
  const T=$('tab');T.replaceChildren();
  for(const [k,n] of NHOM){
   const b=el('button');b.type='button';b.setAttribute('aria-pressed',k===nhom);b.append(n,el('small','',muc[k].length));
-  b.onclick=()=>{if(nhom===k)return;nhom=k;veTab();datLai()};
+  b.onclick=()=>{if(nhom===k)return;nhom=k;if(k==='nguoi')themNghe();veTab();datLai()};
   T.append(b);
  }
 }
@@ -351,7 +351,7 @@ const khoi=()=>{
  if(typeof KHO==='undefined'||typeof VAI==='undefined'||typeof CUCHI==='undefined'||typeof VAT==='undefined'||typeof matNguoi!=='function'||typeof Luoi!=='function'){
   $('tt').textContent='Trang chưa tải được phần vẽ hình. Hãy tải lại trang (F5) hoặc kiểm tra mạng.';return;
  }
- try{dungMuc();veTab();datLai();setTimeout(themNghe,30)}catch(e){$('tt').textContent='Có lỗi khi mở kho hình: '+e.message}
+ try{dungMuc();veTab();datLai()}catch(e){$('tt').textContent='Có lỗi khi mở kho hình: '+e.message}
 };
 $('tim').addEventListener('input',()=>{clearTimeout(henTim);henTim=setTimeout(datLai,180)});
 document.readyState==='loading'?addEventListener('DOMContentLoaded',khoi):khoi();
