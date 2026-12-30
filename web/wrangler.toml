@@ -5,6 +5,8 @@ workers_dev = true
 
 [vars]
 REPO = "hoang-khiem/video"
+# Model AI viết kịch bản Phim Anime (meoai, tương thích OpenAI). Khóa MEOAI_API_KEY là secret, không ghi ở đây.
+MEOAI_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 
 # Máy tự vẽ đồ vật và bối cảnh còn thiếu ở trang Phim Anime (Workers AI, dùng phần miễn phí mỗi ngày)
 [ai]

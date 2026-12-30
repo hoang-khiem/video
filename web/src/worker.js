@@ -145,6 +145,136 @@ async function claudeWrite(env, system, user) {
   return { script, sources };
 }
 
+// ---------- AI viết kịch bản Phim Anime (API tương thích OpenAI, streaming SSE) ----------
+// Khóa chỉ nằm ở máy chủ (MEOAI_API_KEY); model đổi được bằng biến MEOAI_MODEL.
+const MEOAI_BASE = 'https://api.meoai.top/v1';
+const MEOAI_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+const aiCat = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+function aiDs(v, n, m) {
+  return [...new Set((Array.isArray(v) ? v : []).slice(0, m).map(x => aiCat(x, n)).filter(Boolean))];
+}
+// Ngữ cảnh do trang gửi lên (lấy từ chính KHO, VAI, VAT, CUCHI của phần mềm); cắt gọn để tiết kiệm token.
+function aiCtx(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const ctx = {
+    canh: (Array.isArray(r.canh) ? r.canh : []).slice(0, 160).map(x => ({ ten: aiCat(x && x.ten, 60), goi: aiDs(x && x.goi, 40, 8) })).filter(x => x.ten),
+    vai: (Array.isArray(r.vai) ? r.vai : []).slice(0, 120).map(x => ({ ten: aiCat(x && x.ten, 60), goi: aiDs(x && x.goi, 30, 5), nu: !!(x && x.nu), gia: !!(x && x.gia) })).filter(x => x.ten),
+    doVat: (Array.isArray(r.doVat) ? r.doVat : []).slice(0, 160).map(x => ({ ten: aiCat(x && x.ten, 50), cam: aiCat(x && x.cam, 10) })).filter(x => x.ten),
+    doHinh: aiDs(r.doHinh, 30, 60),
+    hanhDong: aiDs(r.hanhDong, 30, 80),
+    netMat: aiDs(r.netMat, 24, 80),
+    khaiBao: r.khaiBao && typeof r.khaiBao === 'object' ? { ve: aiCat(r.khaiBao.ve, 4500), nguoi: aiCat(r.khaiBao.nguoi, 1800), viDu: aiCat(r.khaiBao.viDu, 1600) } : null,
+  };
+  const dai_ = () => JSON.stringify(ctx).length > 16000;
+  while (dai_() && ctx.canh.some(x => x.goi.length)) ctx.canh.forEach(x => { x.goi.pop(); });
+  while (dai_() && ctx.vai.some(x => x.goi.length)) ctx.vai.forEach(x => { x.goi.pop(); });
+  while (dai_() && ctx.doVat.length > 40) ctx.doVat.pop();
+  while (dai_() && ctx.canh.length > 60) ctx.canh.pop();
+  while (dai_() && ctx.vai.length > 30) ctx.vai.pop();
+  while (dai_() && ctx.doVat.length > 20) ctx.doVat.pop();
+  if (ctx.khaiBao) {
+    if (dai_()) ctx.khaiBao.viDu = '';
+    if (dai_()) ctx.khaiBao.ve = ctx.khaiBao.ve.slice(0, 2200);
+    if (dai_()) ctx.khaiBao.nguoi = ctx.khaiBao.nguoi.slice(0, 900);
+  }
+  return ctx;
+}
+const AI_KIEU = { ke: 'Một người kể (một giọng kể xưng tên nhân vật, các nhân vật khác nói gì thì người kể thuật lại; có thể xen lời thoại trực tiếp)', duhoc: 'Nhiều vai nói chuyện (các nhân vật đối thoại trực tiếp với nhau, xen vài câu KỂ)', cotich: 'Truyện cổ tích (có người dẫn chuyện và nhân vật tự nói)' };
+function aiSystem(c, kieu) {
+  const camTay = c.doVat.filter(x => x.cam !== 'dat').map(x => x.ten);
+  const datCanh = c.doVat.filter(x => x.cam === 'dat').map(x => x.ten);
+  const L = [];
+  L.push(`Bạn là biên kịch của phần mềm "Xưởng video – Phim Anime". Bạn viết kịch bản phim hoạt hình ngắn khung dọc 9:16 cho TikTok/Facebook, dùng ĐÚNG cú pháp mà bộ phân tích kịch bản của phần mềm đọc được. Người dùng chỉ nhập ý tưởng; phần mềm sẽ đọc kịch bản của bạn để tự vẽ cảnh, nhân vật, cử chỉ, đồ vật.`);
+  L.push(`## CÚ PHÁP BẮT BUỘC (mỗi lệnh một dòng, không markdown, không giải thích ngoài kịch bản)
+TÊN: tên phim (dưới 8 chữ)
+KIỂU: một người kể                 (chỉ ghi khi phim do một người kể; phim nhiều vai KHÔNG ghi dòng này)
+NHẠC: nhẹ nhàng | trầm lắng | tươi sáng
+VAI: Tên = kiểu nhân vật; Tên = kiểu nhân vật
+NGƯỜI KỂ: Tên                     (chỉ khi có người kể)
+CẢNH: tên bối cảnh, buổi | Tên, Tên       (buổi: sáng, chiều hoặc đêm; sau | là các nhân vật đang có mặt, tối đa 3 người)
+KỂ: lời dẫn | Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)
+Tên (nét mặt, cử chỉ): lời thoại
+[Tên: cử chỉ, nét mặt]
+VÀO: Tên
+RA: Tên
+ĐẶT: tên đồ, tên đồ
+KẾT: câu chốt | dòng nhỏ
+Dòng bắt đầu bằng # là ghi chú được phần mềm bỏ qua (chỉ dùng để đánh dấu hành động mới, xem quy tắc 5).`);
+  L.push(`## QUY TẮC VIẾT
+1. Chỉ dùng các dòng lệnh trên. Không gạch đầu dòng, không đánh số, không tiêu đề markdown, không khối mã, không viết gì ngoài kịch bản.
+2. KHAI BÁO VAI: khai báo TẤT CẢ nhân vật bằng dòng VAI ở đầu kịch bản, trước mọi CẢNH. Tên vai ngắn 1–2 từ. Kiểu nhân vật ưu tiên lấy trong DANH SÁCH KIỂU NHÂN VẬT; hai vai không dùng chung một kiểu. Cần kiểu người mới thì vẫn ghi VAI: Tên = mô tả ngắn và thêm dòng VẼ NGƯỜI: mô tả ngắn = ... ở cuối kịch bản (theo hướng dẫn khai báo bên dưới). Nhân vật nào xuất hiện trong CẢNH, KỂ, lời thoại, ngoặc [ ] hay ngoặc ( ) đều phải có dòng VAI. Không dùng tên vai mới chưa khai báo.
+3. BỐI CẢNH: ưu tiên dùng đúng tên chính trong DANH SÁCH BỐI CẢNH CÓ SẴN (không tự đổi tên, không dùng tên gần giống). Cốt truyện thật sự cần nơi mới thì dùng tối đa 2 nơi, đặt tên ngắn 2–4 chữ, viết đúng tên đó ở dòng CẢNH và khai báo VẼ CẢNH: <đúng tên đó> | ... ở cuối kịch bản. Không dùng bối cảnh không có trong danh sách mà không khai báo. Mỗi cảnh phải có dòng CẢNH rõ ràng, không dùng dấu + trong dòng CẢNH.
+4. ĐỒ VẬT: ưu tiên đồ có sẵn. Đồ cầm tay/đeo viết trong ngoặc: cầm <tên đồ>, đeo kính, bỏ kính, cất đồ. Đồ đặt trong cảnh dùng dòng ĐẶT: <tên đồ>. Đồ mới tối đa 3 món: dùng một tên gọi nhất quán và khai báo VẼ ĐỒ: ... ở cuối kịch bản. Không dùng đồ không có trong danh sách mà không khai báo.
+5. HÀNH ĐỘNG – NÉT MẶT: chỉ dùng từ có trong DANH SÁCH CỬ CHỈ và DANH SÁCH NÉT MẶT, viết trong ngoặc (...) hoặc ngoặc vuông [Tên: ...]. Tuyệt đối không bịa tên hành động mới vào trong ngoặc (phần mềm sẽ bỏ qua). Nếu cần hành động chưa có, hãy diễn tả bằng hành động hình thể gần nhất có trong danh sách, và ghi chú ở cuối kịch bản một dòng dạng: # HÀNH ĐỘNG MỚI: <tên ngắn> — <mô tả ngắn, trực quan, dễ vẽ>. Không viết mô tả trừu tượng (ngượng ngùng, suy nghĩ, đau lòng, hồi hộp...) thay cho hành động; luôn kèm hành động hình thể cụ thể (cúi đầu, quay lưng, lau nước mắt, nắm chặt tay...).
+6. Mỗi dòng chỉ một hành động hoặc một câu thoại/lời kể. Mỗi câu thoại hoặc lời KỂ tối đa 20 chữ (quá 34 chữ phần mềm báo lỗi). Không viết nhiều câu trên một dòng.
+7. CẤU TRÚC: mở đầu gây tò mò, diễn biến tăng dần, cao trào, kết thúc lắng đọng. Mỗi cảnh 2–6 dòng lời. Không lặp đi lặp lại cùng một cảnh, hành động hay đồ vật một cách máy móc. Phim từ 1 phút trở lên nên có ít nhất 3 bối cảnh khác nhau, hợp với câu chuyện.
+8. Lời thoại tự nhiên, có cảm xúc, đời thường, không giảng đạo lý, không lặp ý. Số đếm viết bằng chữ khi nằm trong lời đọc.
+9. KIỂU PHIM ĐANG CHỌN: ${AI_KIEU[kieu] || AI_KIEU.ke}.`);
+  L.push(`## DANH SÁCH BỐI CẢNH CÓ SẴN (viết đúng tên chính; trong ngoặc là tên gọi khác được nhận)
+${c.canh.map(x => '- ' + x.ten + (x.goi.length ? ' (gọi: ' + x.goi.join(', ') + ')' : '')).join('\n') || '(trống)'}`);
+  L.push(`## DANH SÁCH KIỂU NHÂN VẬT CÓ SẴN (dùng sau dấu = trong dòng VAI)
+${c.vai.map(v => '- ' + v.ten + (v.nu ? ' [nữ]' : v.gia ? ' [lớn tuổi]' : '') + (v.goi.length ? ' (gọi: ' + v.goi.join(', ') + ')' : '')).join('\n') || '(trống)'}`);
+  L.push(`## ĐỒ VẬT CÓ SẴN
+Đồ cầm tay / đeo (viết trong ngoặc: cầm <tên>, đeo kính...): ${camTay.join(', ') || '(trống)'}
+Đồ đặt trong cảnh (dùng dòng ĐẶT: <tên>): ${datCanh.join(', ') || '(trống)'}
+Đồ hiện riêng bằng dòng KỂ ... | HÌNH: <tên đồ> (CHỮ NGẮN): ${c.doHinh.join(', ') || '(trống)'}`);
+  L.push(`## DANH SÁCH CỬ CHỈ ĐƯỢC HỖ TRỢ (chỉ dùng đúng các từ này)
+${c.hanhDong.join(', ') || '(trống)'}
+Ngoài ra luôn dùng được: nói (khi đang nói), cầm <tên đồ có sẵn>, đeo kính, bỏ kính, cất đồ.`);
+  L.push(`## DANH SÁCH NÉT MẶT ĐƯỢC HỖ TRỢ (chỉ dùng đúng các từ này)
+${c.netMat.join(', ') || '(trống)'}`);
+  if (c.khaiBao) {
+    L.push(`## KHAI BÁO THÀNH PHẦN MỚI (chỉ thêm khi thật sự cần; đặt ở CUỐI kịch bản, sau dòng KẾT; tên trong khai báo phải trùng đúng tên đã dùng trong kịch bản)
+${c.khaiBao.ve || ''}
+${c.khaiBao.nguoi || ''}
+${c.khaiBao.viDu ? 'VÍ DỤ ĐÚNG DẠNG:\n' + c.khaiBao.viDu : ''}`);
+  }
+  L.push(`## TỰ KIỂM TRA TRƯỚC KHI TRẢ LỜI
+- Mọi nhân vật trong CẢNH, KỂ, lời thoại, ngoặc [] () đều đã có dòng VAI (hoặc tên kiểu người đã khai báo VẼ NGƯỜI).
+- Mọi CẢNH dùng tên có trong danh sách bối cảnh, hoặc đã khai báo VẼ CẢNH đúng tên.
+- Mọi hành động, nét mặt đều có trong danh sách; không có từ lạ trong ngoặc.
+- Mọi đồ vật cầm/đặt đều có trong danh sách, hoặc đã khai báo VẼ ĐỒ đúng tên.
+- Không dòng nào quá 34 chữ; mỗi dòng đúng cú pháp; có mở đầu, diễn biến, cao trào, kết thúc.
+CHỈ trả về kịch bản hoàn chỉnh, bắt đầu bằng TÊN: và kết thúc bằng KẾT: (cùng các dòng VẼ ... / # HÀNH ĐỘNG MỚI nếu có). Không bọc trong khối mã, không giải thích.`);
+  return L.join('\n\n');
+}
+function aiUser(o) {
+  const chu = Math.round(o.dai * (o.kieu === 'ke' ? 250 : 215) / 10) * 10;
+  const yeuCau = `YÊU CẦU CỦA NGƯỜI DÙNG
+- Ý tưởng câu chuyện: ${o.idea || '(người dùng không nhập, hãy tự chọn một câu chuyện mới, cảm động, ít gặp)'}
+- Thể loại: ${o.theLoai}
+- Loại phim (theo bước 1): ${o.kieu === 'ke' ? 'Một người kể' : o.kieu === 'duhoc' ? 'Nhiều vai nói chuyện' : 'Truyện cổ tích'}
+- Thời lượng video: khoảng ${String(o.dai).replace('.', ',')} phút — viết đủ khoảng ${chu} chữ lời đọc (khoảng ${Math.max(4, Math.round(chu / 16))} dòng lời), khoảng ${Math.max(3, Math.round(o.dai * 6))}–${Math.max(4, Math.round(o.dai * 10))} cảnh.
+- Số lượng nhân vật: ${o.soVai}
+- Phong cách kể chuyện: ${o.phongCach}`;
+  if (o.mode === 'continue') return `${yeuCau}
+
+KỊCH BẢN HIỆN TẠI (có thể chưa viết xong):
+<<<
+${o.script}
+>>>
+
+Hãy VIẾT TIẾP để hoàn thiện kịch bản theo đúng yêu cầu trên: giữ những phần đã tốt, sửa các chỗ sai cú pháp hoặc thiếu khai báo, viết tiếp từ chỗ còn dở, bổ sung cao trào và kết thúc (KẾT:). Trả về TOÀN BỘ kịch bản hoàn chỉnh (không chỉ phần viết thêm), đúng cú pháp, không giải thích.`;
+  if (o.mode === 'revise') return `${yeuCau}
+
+KỊCH BẢN HIỆN TẠI:
+<<<
+${o.script}
+>>>
+
+ĐOẠN NGƯỜI DÙNG BÔI ĐEN CẦN SỬA:
+<<<
+${o.selection || '(không bôi đen — hiểu là sửa toàn bộ cho hay hơn)'}
+>>>
+
+YÊU CẦU SỬA: ${o.yeuCau}
+
+Chỉ sửa đúng đoạn được yêu cầu, giữ nguyên các phần còn lại (trừ khi phải sửa để khai báo nhân vật/đồ vật/bối cảnh mới hoặc sửa lỗi cú pháp liên quan). Trả về TOÀN BỘ kịch bản sau khi sửa, đúng cú pháp, không giải thích.`;
+  return `${yeuCau}
+
+Hãy viết kịch bản mới hoàn chỉnh theo đúng yêu cầu trên. Trả về duy nhất kịch bản.`;
+}
+
 // ---------- danh sách video: chỉ hiện video làm trong 2 ngày gần đây, video cũ tự ẩn (không xoá). Thêm ?het=1 để xem hết. ----------
 // Dùng published_at (lúc dựng xong). created_at của GitHub là ngày của bản mã nguồn, không phải ngày làm video.
 const GIU_NGAY = 2;
@@ -359,6 +489,90 @@ export default {
         const { t, loi } = await goiAI(env, lenh, x => /VẼ\s+(ĐỒ|CẢNH|NGƯỜI)\s*[:：]/iu.test(x));
         if (t) return json({ ok: true, ve: t });
         return err('Máy tự vẽ đang bận hoặc hết lượt miễn phí hôm nay (' + loi + ').', 503);
+      }
+      // AI viết kịch bản (meoai, tự hợp đồng OpenAI): trả thẳng luồng SSE về trình duyệt
+      if (p === '/api/am/ai' && req.method === 'POST') {
+        if (!env.MEOAI_API_KEY) return err('Chưa cấu hình khóa AI (MEOAI_API_KEY) trên máy chủ.', 503);
+        let b; try { b = await req.json(); } catch (e) { return err('Dữ liệu gửi lên không hợp lệ.'); }
+        if (!b || typeof b !== 'object') return err('Dữ liệu gửi lên không hợp lệ.');
+        const mode = ['new', 'continue', 'revise'].includes(b.mode) ? b.mode : 'new';
+        const kieu = ['ke', 'duhoc', 'cotich'].includes(b.kieu) ? b.kieu : 'ke';
+        const idea = aiCat(b.idea, 1500), script = String(b.script == null ? '' : b.script).slice(0, 30000), selection = String(b.selection == null ? '' : b.selection).slice(0, 6000);
+        if (mode === 'new' && idea.length < 3) return err('Hãy nhập ý tưởng câu chuyện (ít nhất 3 ký tự).');
+        if ((mode === 'continue' || mode === 'revise') && script.trim().length < 20) return err('Chưa có kịch bản để AI viết tiếp hoặc sửa.');
+        const yeuCau = aiCat(b.yeuCau, 600);
+        if (mode === 'revise' && !yeuCau) return err('Hãy nhập yêu cầu sửa.');
+        const dai = Math.min(10, Math.max(0.5, Number(b.dai) || 1));
+        const soVai = b.soVai === 'auto' || b.soVai == null ? 'AI tự quyết định (1–4 nhân vật)' : String(Math.min(6, Math.max(1, Math.round(Number(b.soVai) || 1))));
+        const opts = {
+          mode, kieu, idea, script, selection, yeuCau, dai, soVai,
+          theLoai: aiCat(b.theLoai, 80) || 'Anime',
+          phongCach: aiCat(b.phongCach, 160) || 'Cảm xúc, giàu hình ảnh',
+          ctx: aiCtx(b.ctx),
+        };
+        const ac = new AbortController();
+        const onAbort = () => ac.abort();
+        if (req.signal) { if (req.signal.aborted) ac.abort(); else req.signal.addEventListener('abort', onAbort, { once: true }); }
+        let hetGio = false;
+        const timer = setTimeout(() => { hetGio = true; ac.abort(); }, 180000);
+        const model = env.MEOAI_MODEL || MEOAI_MODEL;
+        const body = JSON.stringify({
+          model,
+          messages: [{ role: 'system', content: aiSystem(opts.ctx, kieu) }, { role: 'user', content: aiUser(opts) }],
+          stream: true, temperature: 0.85, max_tokens: 7000,
+        });
+        let r = null, loiMang = '';
+        for (let lan = 0; lan < 2; lan++) {
+          if (ac.signal.aborted) break;
+          try {
+            r = await fetch(MEOAI_BASE + '/chat/completions', {
+              method: 'POST', signal: ac.signal,
+              headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.MEOAI_API_KEY },
+              body,
+            });
+          } catch (e) {
+            r = null; loiMang = String(e && e.message || e).slice(0, 200);
+            if (ac.signal.aborted) break;
+          }
+          if (r && r.ok) break;
+          if (r && r.status < 500 && r.status !== 429) break;
+          if (r) loiMang = 'HTTP ' + r.status;
+          r = null;
+          if (lan === 0 && !ac.signal.aborted) await new Promise(x => setTimeout(x, 700));
+        }
+        if (!r) {
+          clearTimeout(timer);
+          if (hetGio) return err('AI phản hồi quá lâu, thử lại sau.', 504);
+          if (ac.signal.aborted) return err('Đã hủy yêu cầu.', 499);
+          return err('Không kết nối được AI (' + (loiMang || 'lỗi mạng') + ').', 502);
+        }
+        if (!r.ok) {
+          clearTimeout(timer);
+          if (ac.signal.aborted) return err('Đã hủy yêu cầu.', 499);
+          let msg = '';
+          try { const t = await r.text(); try { msg = String(JSON.parse(t)?.error?.message || JSON.parse(t)?.message || ''); } catch (e2) { msg = t; } } catch (e) { /* bỏ qua */ }
+          msg = msg.replace(/\s+/g, ' ').trim().slice(0, 200);
+          if (r.status === 401) return err('Khóa AI không hợp lệ hoặc đã hết hạn. Kiểm tra MEOAI_API_KEY trên máy chủ.', 502);
+          if (r.status === 402 || r.status === 429) return err('AI đang quá tải hoặc hết lượt gọi, thử lại sau ít phút.', 502);
+          return err('AI lỗi (' + r.status + ')' + (msg ? ': ' + msg : '') + '.', 502);
+        }
+        clearTimeout(timer);
+        const ct = (r.headers.get('content-type') || '').toLowerCase();
+        if (!ct.includes('text/event-stream') || !r.body) {
+          let t = '';
+          try {
+            const txt = await r.text();
+            try {
+              const j = JSON.parse(txt);
+              t = String(j?.choices?.[0]?.message?.content ?? j?.choices?.[0]?.text ?? j?.error?.message ?? '');
+            } catch (e) { t = txt; }
+          } catch (e) { t = ''; }
+          t = t.trim();
+          if (!t) return err('AI không trả về nội dung, thử lại.', 502);
+          const goi = 'data: ' + JSON.stringify({ choices: [{ delta: { content: t } }] }) + '\n\ndata: [DONE]\n\n';
+          return new Response(goi, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' } });
+        }
+        return new Response(r.body, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' } });
       }
       am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
       if (am) return json(await status(env, am[1], 'am', AM_WF));

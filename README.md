@@ -83,6 +83,7 @@ Trong kho của bạn: **Settings** → **Secrets and variables** → **Actions*
 | `APP_PASSWORD` | Mật khẩu vào trang web, bạn tự đặt, nên dài và khó đoán | Có |
 | `CLAUDE_KEY` | Khóa Claude API, cho nút "Claude viết kịch bản" ở trang Vẽ tay. Tính tiền theo lượt | Không |
 | `SUPADATA_KEY` | Khóa [Supadata](https://supadata.ai), để lấy lời từ link video | Không |
+| `MEOAI_API_KEY` | Khóa [meoai](https://meoai.top) cho nút "Viết kịch bản bằng AI" ở trang Phim Anime. Model đổi trong `web/wrangler.toml` (`MEOAI_MODEL`) | Không |
 
 Không viết chìa khóa vào bất kỳ tệp nào trong kho.
 

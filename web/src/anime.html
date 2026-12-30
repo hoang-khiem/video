@@ -175,6 +175,63 @@ html[data-theme=dark] .trang-anime #bao button:hover{background:rgba(245,158,11,
 /* ===== thông báo ===== */
 .trang-anime #nhac_{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--chu);color:var(--nen);border-radius:12px;padding:11px 20px;font-size:14px;font-weight:600;z-index:55;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 4px 16px rgba(2,6,23,.25)}
 .trang-anime #nhac_.hien{opacity:1}
+/* ===== AI viết kịch bản ===== */
+.trang-anime #ai{background:linear-gradient(135deg,var(--nhat),var(--the));border-color:var(--xvien);color:var(--xanh);font-weight:700;box-shadow:0 4px 14px -8px rgba(37,99,235,.55)}
+.trang-anime #ai .ic{color:currentColor;transition:transform .25s}
+.trang-anime #ai:hover:not(:disabled){background:var(--xanh);border-color:var(--xanh);color:#fff;box-shadow:0 8px 20px -10px rgba(37,99,235,.7)}
+.trang-anime #ai:hover:not(:disabled) .ic{transform:rotate(18deg) scale(1.12)}
+.trang-anime #ai:disabled{opacity:.7}
+.trang-anime #ai.dang .ic{animation:aiXoay 1.8s linear infinite}
+@keyframes aiXoay{to{transform:rotate(360deg)}}
+dialog.aidlg{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 28px);margin:auto;padding:20px 22px 22px;border:1px solid var(--vien);border-radius:16px;background:var(--the);color:var(--chu);box-shadow:0 24px 60px -14px rgba(15,23,42,.4);overflow:auto}
+dialog.aidlg::backdrop{background:rgba(15,23,42,.48);backdrop-filter:blur(2px)}
+dialog.aidlg[open]{animation:aiHien .18s ease-out}
+@keyframes aiHien{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.aidlg .aihead{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.aidlg .aihead h2{margin:0;flex:1;font-size:18px}
+.aidlg .aihead .ic{color:var(--xanh);width:20px;height:20px}
+.aidlg .aidong{width:36px;height:36px;min-height:0;padding:0;border-radius:9px;color:var(--phu);font-size:20px;line-height:1;box-shadow:none}
+.aidlg .aimota{margin:0 0 14px;color:var(--phu);font-size:13px;line-height:1.55}
+.aidlg .ai2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.aidlg textarea{resize:vertical}
+.aidlg #aiYtuong{min-height:84px}
+.aidlg .aihang{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.aidlg .aihang>button{flex:1 1 150px}
+.aidlg .aikq{margin-top:16px;padding-top:14px;border-top:1px solid var(--vien)}
+.aidlg .aidang{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--xanh)}
+.aidlg .ai-dots{display:inline-flex;gap:4px}
+.aidlg .ai-dots i{width:6px;height:6px;border-radius:50%;background:var(--xanh);animation:aiNhay 1s ease-in-out infinite}
+.aidlg .ai-dots i:nth-child(2){animation-delay:.15s}
+.aidlg .ai-dots i:nth-child(3){animation-delay:.3s}
+@keyframes aiNhay{0%,80%,100%{transform:scale(.55);opacity:.4}40%{transform:scale(1);opacity:1}}
+.aidlg #aiStat{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--phu)}
+.aidlg #aiStat span{padding:4px 10px;border:1px solid var(--vien);border-radius:999px;background:var(--lab);white-space:nowrap}
+.aidlg #aiText{display:block;width:100%;min-height:270px;height:clamp(270px,42vh,440px);font-size:14px;line-height:1.68;padding:14px 16px;border-radius:12px}
+.aidlg #aiText[readonly]{background:var(--lab);color:var(--phu);border-color:var(--vien)}
+.aidlg #aiBao{display:grid;gap:6px;margin:10px 0 0;font-size:13px}
+.aidlg #aiBao div{padding:8px 11px;border-radius:9px;line-height:1.5;overflow-wrap:anywhere;border:1px solid transparent}
+.aidlg #aiBao .ai-ok{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.25);color:#166534}
+.aidlg #aiBao .ai-loi{background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.25);color:#b91c1c}
+.aidlg #aiBao .ai-thieu{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);color:#92400e}
+.aidlg #aiBao .ai-moi{background:var(--nhat);border-color:var(--xvien);color:var(--lien)}
+html[data-theme=dark] .aidlg #aiBao .ai-ok{color:#86efac}
+html[data-theme=dark] .aidlg #aiBao .ai-loi{color:#fca5a5}
+html[data-theme=dark] .aidlg #aiBao .ai-thieu{color:#fbbf24}
+.aidlg details{margin:12px 0 0;border:1px solid var(--vien);border-radius:11px;padding:2px 12px 10px;background:var(--lab)}
+.aidlg details summary{font-size:13px;color:var(--phu);padding:9px 0}
+.aidlg details label{margin:4px 0 4px}
+.aidlg details input{background:var(--the)}
+.aidlg .aihang2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.aidlg .aihang2 button{flex:1 1 130px;min-height:42px}
+@media(max-width:560px){
+ dialog.aidlg{padding:16px 14px 18px;border-radius:14px;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ .aidlg .ai2{grid-template-columns:1fr}
+ .aidlg .aihang>button,.aidlg .aihang2 button{flex:1 1 100%}
+ .aidlg #aiText{height:36vh;min-height:220px}
+}
+@media(prefers-reduced-motion:reduce){
+ .aidlg .ai-dots i,.trang-anime #ai.dang .ic,dialog.aidlg[open]{animation:none}
+}
 /* ===== responsive ===== */
 @media(max-width:900px){.trang-anime #dau .badge{display:none}}
 @media(max-width:900px){.trang-anime .loai{grid-template-columns:1fr}.trang-anime .hai{grid-template-columns:1fr}}
@@ -216,7 +273,7 @@ body{padding-bottom:84px}
 <div class=ds><div class=hang><button id=l2 class=chinh><svg class=ic viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Chép câu lệnh viết phim</button><button id=l3><svg class=ic viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Gợi ý 10 chuyện</button><button id=l5><svg class=ic viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Sửa cho hay hơn</button></div><div class=mo3><span class=molabel>Mở nhanh trên:</span><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener><svg class=ic viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 0 18c-1.2 0-2.4-.2-3.4-.7L3 21l1.7-4.6A9 9 0 0 1 12 3z"/></svg>ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener><svg class=ic viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Gemini</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener><svg class=ic viewBox="0 0 24 24"><path d="M12 4v16M6 7l12 10M18 7L6 17"/></svg>Claude</a></div></div>
 <div class=navrow><span></span><button class=nut data-go=2>Tiếp tục<svg class=ic viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></section>
 <section data-b=2 id=sec2><h2><svg class=ic viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>Kịch bản của bạn</h2><p>Dán kịch bản AI viết, kịch bản cũ, hoặc cả một truyện viết thường cũng được. Truyện viết thường thì máy tự chọn cảnh. Đồ vật, bối cảnh hay nhân vật nào chưa có, máy tự vẽ thêm.</p>
-<div class=congcu><div class=hang><button id=dan title="Dán nội dung trong khay nhớ tạm vào kịch bản"><svg class=ic viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Dán</button><button id=mau title="Chèn kịch bản mẫu đúng định dạng vào ô kịch bản"><svg class=ic viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Kịch bản mẫu</button><button id=xoa title="Xóa toàn bộ kịch bản trong ô"><svg class=ic viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>Xóa hết</button></div><div id=dem role=status aria-live=polite></div></div>
+<div class=congcu><div class=hang><button id=dan title="Dán nội dung trong khay nhớ tạm vào kịch bản"><svg class=ic viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Dán</button><button id=mau title="Chèn kịch bản mẫu đúng định dạng vào ô kịch bản"><svg class=ic viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Kịch bản mẫu</button><button id=ai type=button title="AI viết kịch bản theo ý tưởng của bạn, dùng đúng cảnh, nhân vật, cử chỉ đang có"><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/><path d="M19 3v4M17 5h4M5 16v4M3 18h4"/></svg>Viết kịch bản bằng AI</button><button id=xoa title="Xóa toàn bộ kịch bản trong ô"><svg class=ic viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>Xóa hết</button></div><div id=dem role=status aria-live=polite></div></div>
 <textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="Dán kịch bản hoặc truyện vào đây…
 
 Mỗi dòng một lệnh, ví dụ:
@@ -238,6 +295,30 @@ KẾT: câu chốt"></textarea><div id=tuve hidden></div><ul id=bao></ul><button
 <section data-b=4><h2><svg class=ic viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div>
 <div class=navrow><button class=nut data-go=3><svg class=ic viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại</button></div></section>
 </div></main><div id=nhac_ role=status></div>
+<dialog id=aiDlg class=aidlg aria-labelledby=aiTd>
+<div class=aihead><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/><path d="M19 3v4M17 5h4M5 16v4M3 18h4"/></svg><h2 id=aiTd>AI viết kịch bản</h2><button type=button id=aiDong class=aidong aria-label="Đóng">×</button></div>
+<p class=aimota>Nhập ý tưởng, AI sẽ viết kịch bản đúng định dạng phần mềm đọc được, ưu tiên cảnh, nhân vật, đồ vật, cử chỉ đang có.</p>
+<div id=aiForm>
+<label>Ý tưởng câu chuyện<textarea id=aiYtuong rows=3 maxlength=1500 placeholder="Ví dụ: cô bé nghèo bán vé số nuôi mẹ, một hôm nhặt được chiếc ví..."></textarea></label>
+<div class=ai2>
+<label>Thể loại<select id=aiTheLoai><option>Anime</option><option>Tình cảm</option><option>Gia đình</option><option>Nhân văn</option><option>Học đường</option><option>Kinh dị</option><option>Hài hước</option><option>Đời sống</option><option>Cổ tích</option><option>Hành động</option><option>Phiêu lưu</option><option>Bí ẩn</option></select></label>
+<label>Thời lượng video<select id=aiDai><option value=1>Khoảng 1 phút</option><option value=1.5>Khoảng 1 phút rưỡi</option><option value=2>Khoảng 2 phút</option><option value=3>Khoảng 3 phút</option><option value=5>Khoảng 5 phút</option></select></label>
+</div>
+<div class=ai2>
+<label>Số nhân vật<select id=aiVai><option value=auto>AI tự quyết định</option><option value=1>1 nhân vật</option><option value=2>2 nhân vật</option><option value=3>3 nhân vật</option><option value=4>4 nhân vật</option><option value=5>5 nhân vật</option><option value=6>6 nhân vật</option></select></label>
+<label>Phong cách kể chuyện<select id=aiPhong><option>Cảm xúc, giàu hình ảnh</option><option>Nhẹ nhàng, ấm áp</option><option>Hài hước, dí dỏm</option><option>Kịch tính, bất ngờ</option><option>Cổ tích, thơ mộng</option><option>Đời thường, chân thật</option><option>Truyền cảm hứng</option></select></label>
+</div>
+<div class=aihang><button type=button id=aiTao class=chinh><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/></svg>Tạo kịch bản</button><button type=button id=aiHuy>Đóng</button></div>
+</div>
+<div id=aiKq class=aikq hidden>
+<div id=aiDang class=aidang role=status hidden><span class=ai-dots><i></i><i></i><i></i></span>AI đang viết kịch bản…</div>
+<div id=aiStat></div>
+<textarea id=aiText spellcheck=false aria-label="Kịch bản AI viết"></textarea>
+<div id=aiBao></div>
+<details id=aiSuaHop><summary>Nhờ AI sửa đoạn cụ thể</summary><label>Yêu cầu sửa<input id=aiSuaYc maxlength=600 placeholder="Ví dụ: đoạn này buồn hơn, thêm hành động rõ ràng..."></label><p class=aimota>Bôi đen một đoạn trong kịch bản ở trên rồi bấm "Nhờ AI sửa đoạn".</p></details>
+<div class=aihang2><button type=button id=aiDung class=chinh>Dùng kịch bản</button><button type=button id=aiLai>Tạo lại</button><button type=button id=aiChep>Sao chép</button><button type=button id=aiTiep>Tiếp tục viết</button><button type=button id=aiSua>Nhờ AI sửa đoạn</button><button type=button id=aiQuayLai>Quay lại</button></div>
+</div>
+</dialog>
 <script>
 (()=>{try{document.documentElement.dataset.theme=localStorage.getItem('amtheme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'};const add=()=>{const d=document.documentElement,b=document.getElementById('theme');if(!b)return;b.onclick=()=>{const h=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=h;try{localStorage.setItem('amtheme',h)}catch{}};const B=document.getElementById('buoc');B&&[...B.children].forEach(x=>x.addEventListener('click',()=>{if(!matchMedia('(min-width:761px)').matches)return;const t={'1':document.querySelector('section[data-b="1"]'),'2':document.getElementById('sec2'),'3':document.querySelector('section[data-b="3"]'),'4':document.querySelector('section[data-b="4"]')}[x.dataset.b];t&&t.scrollIntoView({behavior:'smooth',block:'start'})}));addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go]');if(!b||!B)return;const x=B.children[+b.dataset.go-1];x&&x.click()});addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chip');if(!c)return;const y=document.getElementById('ytuong');y.value=c.dataset.fill;y.dispatchEvent(new Event('input',{bubbles:true}))});const XT=document.getElementById('xemtruoc');XT&&XT.addEventListener('toggle',()=>{if(!XT.open||XT.dataset.ok)return;XT.dataset.ok=1;const p=document.getElementById('xt-n');p.textContent='Đang soạn…';window._lenh&&window._lenh().then(t=>p.textContent=t).catch(()=>p.textContent='Chưa soạn được, bấm đóng mở lại.')});const XC=document.getElementById('xt-copy');XC&&XC.addEventListener('click',()=>{const p=document.getElementById('xt-n');window._chep&&window._chep(p.textContent,XC)});};document.readyState==='loading'?addEventListener('DOMContentLoaded',add):add()})()
 </script>
@@ -382,6 +463,177 @@ async function dsphim(){if(dsDang)return;dsDang=1;try{if(!window.dsUrl)await new
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),a=el('a','nut chinh','Lưu vào máy');a.href=g+'/tai';h.append(a);t.append(h);const mt=i.cau_mat_tieng||[],bao=x=>{const q=el('p','',x);q.style.cssText='color:#b3131f;font-weight:600;margin:8px 0 0';t.append(q)};if(mt.length)bao('Câu bị mất tiếng, cần dựng lại: '+mt.join(' / '));if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc. Hãy nghe lại cả phim trước khi đăng.')
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai,c);d.append(q,c)}const cr=(i.doc_chua_ro||[]).filter(x=>!mt.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
  N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){daDs=0;$('ds').textContent=e.message}finally{dsDang=0}}
+// ---- AI viết kịch bản (stream SSE, dùng danh sách tài nguyên thật của phần mềm)
+let aiCtxCache=null,aiDang=false,aiAc=null,aiHuyNg=false,aiHetGio=false,aiHenKt=0;
+function aiCtx(){
+ if(aiCtxCache)return aiCtxCache;
+ const canh=[],daCo=new Set();
+ for(const c of Object.values(KHO)){
+  if(c.tu||!c.ten||daCo.has(c.ten))continue; daCo.add(c.ten);
+  const goi=[...(NOI_[c.id]||[]),...(c.goi||[])].map(x=>String(x||'').trim()).filter(Boolean);
+  canh.push({ten:c.ten,goi:[...new Set(goi)].filter(x=>x.toLowerCase()!==String(c.ten).toLowerCase()).slice(0,8)});
+ }
+ const vai=Object.values(VAI).filter(v=>v.ten&&!v.tu).map(v=>({ten:v.ten,goi:(v.goi||[]).slice(0,5).map(String),nu:!!(v.nu||(v.mat&&v.mat.nu)),gia:!!(v.mat&&v.mat.gia)}));
+ const doVat=Object.values(VAT).filter(v=>v.ten&&!v.tu).map(v=>({ten:v.ten,cam:v.cam||'mot'}));
+ const doHinh=typeof DO_VAT!=='undefined'&&Array.isArray(DO_VAT.ten)?DO_VAT.ten.slice(0,80):[];
+ const hanhDong=Object.keys(CUCHI).filter(x=>x!=='nói');
+ const netMat=[...new Set(NET.flatMap(m=>m[1]))];
+ const khaiBao={ve:typeof HUONG_VE==='function'?HUONG_VE():'',nguoi:typeof HUONG_NGUOI==='function'?HUONG_NGUOI():'',viDu:typeof MAU_VE!=='undefined'?MAU_VE+'\n'+(typeof MAU_NGUOI!=='undefined'?MAU_NGUOI:''):''};
+ return aiCtxCache={canh,vai,doVat,doHinh,hanhDong,netMat,khaiBao};
+}
+const aiSach=s=>{s=String(s||'').replace(/\r\n?/g,'\n').replace(/^[\s\S]*?```[^\n]*\n/,'').replace(/```[^\n]*/g,'').replace(/[`*]/g,'');const m=s.match(/(?:^|\n)[ \t]*(?:[-•]\s*)?TÊN\s*[:：]/i);if(m)s=s.slice(m.index+(m[0].startsWith('\n')?1:0));return s.replace(/[ \t]+$/gm,'').trim()};
+async function aiStream(payload,onDelta,signal){
+ const r=await fetch('/api/am/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal});
+ if(!r.ok){let d={};try{d=await r.json()}catch{}throw Error(d.error||('Lỗi '+r.status))}
+ const xu=raw=>{
+  const t=String(raw).trim(); if(!t)return false;
+  if(t==='[DONE]')return true;
+  let j;try{j=JSON.parse(t)}catch{return false}
+  if(j.error)throw Error(String(j.error.message||j.error).slice(0,200));
+  const c=j.choices&&j.choices[0];
+  if(c){const d=c.delta||{},v=d.content!=null?d.content:c.message&&c.message.content!=null?c.message.content:c.text;if(typeof v==='string'&&v)onDelta(v);else if(d.reasoning_content)onDelta('')}
+  else if(typeof j.content==='string'&&j.content)onDelta(j.content);
+  return false;
+ };
+ const ct=(r.headers.get('content-type')||'').toLowerCase();
+ if(!ct.includes('text/event-stream')||!r.body){
+  const t=await r.text(); if(!t.trim())throw Error('AI không trả về nội dung, thử lại.');
+  if(t.trim().startsWith('{'))xu(t); else onDelta(t);
+  return;
+ }
+ const rd=r.body.getReader(),dec=new TextDecoder('utf-8');
+ let buf='',cho='',daXong=false;
+ const xuDong=line=>{
+  if(line.endsWith('\r'))line=line.slice(0,-1);
+  if(!line){if(cho){const t=cho;cho='';if(xu(t))daXong=true}return}
+  if(line.startsWith(':'))return;
+  if(!line.startsWith('data:'))return;
+  let d=line.slice(5); if(d.startsWith(' '))d=d.slice(1);
+  if(d.trim()==='[DONE]'){if(cho){const t=cho;cho='';xu(t)}cho='';daXong=true;return}
+  try{JSON.parse(d);if(cho){const t=cho;cho='';if(xu(t))daXong=true}if(xu(d))daXong=true}
+  catch{cho=cho?cho+'\n'+d:d}
+ };
+ for(;;){
+  const {value,done}=await rd.read(); if(done)break;
+  buf+=dec.decode(value,{stream:true});
+  let i;
+  while((i=buf.indexOf('\n'))>=0){
+   const line=buf.slice(0,i);buf=buf.slice(i+1);xuDong(line);
+   if(daXong){try{await rd.cancel()}catch{}break}
+  }
+  if(daXong)break;
+ }
+ if(!daXong){buf+=dec.decode();if(buf)xuDong(buf);if(cho&&!daXong){const t=cho;cho='';xu(t)}}
+}
+function aiKhoa(dang){
+ aiDang=dang;
+ for(const i of ['aiYtuong','aiTheLoai','aiDai','aiVai','aiPhong','aiSuaYc','aiTao','aiDung','aiLai','aiChep','aiTiep','aiSua','aiQuayLai'])$(i).disabled=dang;
+ $('aiHuy').textContent=dang?'Hủy tạo':'Đóng';
+ $('aiDang').hidden=!dang;
+ $('aiText').readOnly=dang;
+ $('ai').classList.toggle('dang',dang);
+}
+function aiCheck(t){
+ clearTimeout(aiHenKt);
+ const S=$('aiStat'),B=$('aiBao');S.replaceChildren();B.replaceChildren();
+ const s=String(t||''); if(!s.trim())return;
+ const them=(cls,chu)=>{const d=document.createElement('div');d.className=cls;d.textContent=chu;B.append(d)};
+ let k;try{k=docKB(s,{kieu:che,giongKe:null})}catch(e){them('ai-loi','Không đọc được kịch bản: '+String(e&&e.message||e).slice(0,160));return}
+ let bao=(k.bao||[]).slice(); if(k.thieu&&k.thieu.length)bao=bao.filter(b=>!/chưa có (cảnh|đồ|hình)/i.test(b));
+ const loi=k.loi||[],dem=l=>String(l.loi||'').split(/\s+/).filter(Boolean).length;
+ const chu=loi.reduce((a,l)=>a+dem(l),0),giay=loi.reduce((a,l)=>a+Math.max(.7,dem(l)/(k.kieu==='ke'?4.6:4.2)),0);
+ const chip=x=>{const c=document.createElement('span');c.textContent=x;S.append(c)};
+ chip(chu+' chữ');chip((k.canh||[]).length+' cảnh');chip('≈ '+ph(giay));chip(loi.length+' câu');
+ if(!loi.length)them('ai-loi','Chưa thấy câu nào để đọc.');
+ bao.slice(0,10).forEach(b=>them('ai-loi',b));
+ if(bao.length>10)them('ai-loi','… và '+(bao.length-10)+' lỗi khác.');
+ if(k.thieu&&k.thieu.length){
+  const tenLoai={canh:'bối cảnh',do:'đồ vật',nguoi:'nhân vật'};
+  for(const x of k.thieu.slice(0,8))them('ai-thieu','Còn thiếu '+(tenLoai[x.loai]||'tài nguyên')+' chưa có: '+x.ten+'.');
+  if(k.thieu.length>8)them('ai-thieu','… và '+(k.thieu.length-8)+' thứ khác chưa có.');
+ }
+ if(k.tuVe&&k.tuVe.length){
+  const nhom={canh:[],do:[],nguoi:[]};
+  for(const x of k.tuVe)(nhom[x.loai]||(nhom[x.loai]=[])).push(x.ten);
+  const ps=[];if(nhom.canh.length)ps.push('bối cảnh: '+nhom.canh.join(', '));if(nhom.do.length)ps.push('đồ vật: '+nhom.do.join(', '));if(nhom.nguoi.length)ps.push('nhân vật: '+nhom.nguoi.join(', '));
+  them('ai-moi','Khai báo mới (máy sẽ tự vẽ): '+ps.join(' · ')+'.');
+ }
+ const hd=[...s.matchAll(/^#\s*HÀNH ĐỘNG MỚI\s*[:：]\s*(.+)$/gim)].map(m=>m[1].trim()).filter(Boolean);
+ if(hd.length)them('ai-moi','Hành động mới đã đánh dấu (phần mềm bỏ qua khi vẽ, cần bổ sung sau): '+hd.join('; ')+'.');
+ if(!B.children.length&&loi.length)them('ai-ok','Không thấy lỗi; kịch bản dùng được ngay.');
+ // docKB đăng ký/xoá tài nguyên VẼ dùng chung: trả lại trạng thái cho kịch bản thật đang có trong ô #kb
+ const kbCu=$('kb').value,coVe=/VẼ\s+(CẢNH|ĐỒ|NGƯỜI)\s*[:：]/iu;
+ if(kbCu.trim()&&kbCu.trim()!==s.trim()&&(coVe.test(s)||coVe.test(kbCu))){try{docKB(kbCu,tuy())}catch{}}
+}
+async function chayAI(mode){
+ if(aiDang)return;
+ const ta=$('aiText'),cu=ta.value.trim(),idea=$('aiYtuong').value.trim(),kieu=che;
+ if(mode==='new'&&idea.length<3){noi('Hãy nhập ý tưởng câu chuyện (ít nhất 3 ký tự).');$('aiYtuong').focus();return}
+ if((mode==='continue'||mode==='revise')&&!cu){noi('Chưa có kịch bản để AI viết tiếp hoặc sửa.');return}
+ const payload={mode,kieu,idea,theLoai:$('aiTheLoai').value,dai:+$('aiDai').value||1,soVai:$('aiVai').value,phongCach:$('aiPhong').value,ctx:aiCtx()};
+ if(mode==='continue')payload.script=cu;
+ if(mode==='revise'){
+  payload.script=cu;payload.selection=cu.slice(ta.selectionStart,ta.selectionEnd);payload.yeuCau=$('aiSuaYc').value.trim();
+  if(!payload.yeuCau){noi('Hãy nhập yêu cầu sửa.');$('aiSuaYc').focus();return}
+ }
+ aiKhoa(true);aiHuyNg=false;aiHetGio=false;clearTimeout(aiHenKt);
+ const ac=new AbortController();aiAc=ac;
+ ta.value='';$('aiKq').hidden=false;$('aiBao').replaceChildren();$('aiStat').replaceChildren();
+ let full='',henVe=0,idle=0;
+ const datIdle=()=>{clearTimeout(idle);idle=setTimeout(()=>{aiHetGio=true;try{ac.abort()}catch{}},75000)};
+ datIdle();
+ try{
+  await aiStream(payload,t=>{
+   full+=t;datIdle();
+   if(!henVe)henVe=requestAnimationFrame(()=>{henVe=0;ta.value=full;ta.scrollTop=ta.scrollHeight});
+  },ac.signal);
+  if(henVe){cancelAnimationFrame(henVe);henVe=0}
+  full=aiSach(full);
+  if(!full.trim())throw Error('AI không trả về nội dung, thử lại.');
+  ta.value=full;ta.scrollTop=0;
+  noi(mode==='new'?'AI đã viết xong kịch bản.':mode==='continue'?'AI đã viết tiếp kịch bản.':'AI đã sửa kịch bản.');
+ }catch(e){
+  if(henVe){cancelAnimationFrame(henVe);henVe=0}
+  full=aiSach(full);ta.value=full||cu;ta.scrollTop=ta.scrollHeight;
+  if(aiHuyNg)noi('Đã hủy tạo kịch bản.');
+  else if(aiHetGio)noi('AI phản hồi quá lâu, đã dừng. Bạn có thể bấm Tiếp tục viết.');
+  else if(!ac.signal.aborted)noi(String(e&&e.message||e).slice(0,160));
+ }finally{
+  clearTimeout(idle);
+  aiAc=null;aiKhoa(false);
+  if(ta.value.trim()){$('aiKq').hidden=false;aiCheck(ta.value)}
+  else{$('aiKq').hidden=true;ta.value=cu}
+ }
+}
+const aiDlg=$('aiDlg'),aiMo=()=>{
+ if(!$('aiYtuong').value.trim())$('aiYtuong').value=$('ytuong').value.trim();
+ const d=$('dai').value;if([...$('aiDai').options].some(o=>o.value===d))$('aiDai').value=d;
+ if($('aiText').value.trim()){$('aiKq').hidden=false;aiCheck($('aiText').value)}else $('aiKq').hidden=true;
+ if(!aiDlg.open)aiDlg.showModal();
+ setTimeout(()=>{if(!aiDang)$('aiYtuong').focus()},30);
+};
+$('ai').onclick=aiMo;
+$('aiDong').onclick=()=>aiDlg.close();
+aiDlg.addEventListener('close',()=>{clearTimeout(aiHenKt);if(aiDang){aiHuyNg=true;try{aiAc&&aiAc.abort()}catch{}}});
+$('aiHuy').onclick=()=>{if(aiDang){aiHuyNg=true;try{aiAc&&aiAc.abort()}catch{}}else aiDlg.close()};
+$('aiTao').onclick=()=>chayAI('new');
+$('aiLai').onclick=()=>chayAI('new');
+$('aiTiep').onclick=()=>chayAI('continue');
+$('aiSua').onclick=()=>chayAI('revise');
+$('aiSuaYc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chayAI('revise')}});
+$('aiQuayLai').onclick=()=>{$('aiKq').hidden=true;$('aiYtuong').focus()};
+$('aiText').oninput=()=>{if(aiDang)return;clearTimeout(aiHenKt);aiHenKt=setTimeout(()=>aiCheck($('aiText').value),400)};
+$('aiDung').onclick=()=>{
+ if(aiDang)return;
+ const s=$('aiText').value.trim();if(!s)return noi('Chưa có kịch bản để dùng.');
+ if($('kb').value.trim()&&$('kb').value.trim()!==s&&!confirm('Thay kịch bản đang có bằng kịch bản AI vừa viết?'))return;
+ $('kb').value=s;clearTimeout(aiHenKt);doclai();aiDlg.close();if(document.body.dataset.b!=='2')sang(2);noi('Đã đưa kịch bản vào ô Kịch bản.');
+};
+$('aiChep').onclick=async()=>{
+ const t=$('aiText').value;if(!t.trim())return noi('Chưa có kịch bản để chép.');
+ let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{ok=false}a.remove()}
+ noi(ok?'Đã chép kịch bản.':'Máy không cho chép, hãy bôi đen rồi bấm Ctrl+C.');
+};
 ;addEventListener('DOMContentLoaded',()=>{if(typeof docKB!=='function'){noi('Trang chưa tải được phần vẽ phim. Hãy tải lại trang (F5) hoặc kiểm tra mạng.');return}(async()=>{let s={},c=null;try{s=JSON.parse(nho('amweb')||'{}');c=JSON.parse(nho('amchuyen')||'null')}catch{}for(const[i,k]of[['ytuong','y'],['dai','dai'],['nhac','nhac'],['giongke','g']])if(s[k])$(i).value=s[k];if(!$('dai').value)$('dai').value=1;if(c){nho('amchuyen',null);s.kb=c.kb;s.che=c.che||'ke'}$('kb').value=s.kb||await layMau(s.che||'ke');datChe(s.che||'ke');danh();const j=nho('amjob');if(j)theo(j)})().catch(e=>noi(e.message))})
 })()
 </script></body></html>
