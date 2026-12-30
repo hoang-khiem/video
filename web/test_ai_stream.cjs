@@ -60,5 +60,10 @@ const mockFetch = (make) => { globalThis.__fetch = async () => make(); };
   assert.strictEqual(phan, 'Một');
   assert.ok(ac.signal.aborted);
 
-  console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng');
+  // 6. Nhịp giữ kết nối ':' báo có hoạt động để không bị timeout khi AI suy nghĩ lâu
+  mockFetch(() => new Response(': bat dau\n\n: cho\n\n', { headers: { 'content-type': 'text/event-stream' } }));
+  let nhip = 0; await aiStream({}, t => { if (!t) nhip++; }, new AbortController().signal);
+  assert.ok(nhip >= 2, 'comment giữ kết nối phải báo hoạt động');
+
+  console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng, nhịp giữ kết nối');
 })().catch(e => { console.error(e); process.exit(1); });

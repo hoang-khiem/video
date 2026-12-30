@@ -214,9 +214,11 @@ dialog.aidlg[open]{animation:aiHien .18s ease-out}
 .aidlg #aiBao .ai-loi{background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.25);color:#b91c1c}
 .aidlg #aiBao .ai-thieu{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);color:#92400e}
 .aidlg #aiBao .ai-moi{background:var(--nhat);border-color:var(--xvien);color:var(--lien)}
+.aidlg .ailoi{margin:10px 0 0;padding:8px 11px;border-radius:9px;line-height:1.5;overflow-wrap:anywhere;border:1px solid rgba(220,38,38,.25);background:rgba(220,38,38,.07);color:#b91c1c;font-size:13px}
 html[data-theme=dark] .aidlg #aiBao .ai-ok{color:#86efac}
 html[data-theme=dark] .aidlg #aiBao .ai-loi{color:#fca5a5}
 html[data-theme=dark] .aidlg #aiBao .ai-thieu{color:#fbbf24}
+html[data-theme=dark] .aidlg .ailoi{color:#fca5a5}
 .aidlg details{margin:12px 0 0;border:1px solid var(--vien);border-radius:11px;padding:2px 12px 10px;background:var(--lab)}
 .aidlg details summary{font-size:13px;color:var(--phu);padding:9px 0}
 .aidlg details label{margin:4px 0 4px}
@@ -309,9 +311,10 @@ KẾT: câu chốt"></textarea><div id=tuve hidden></div><ul id=bao></ul><button
 <label>Phong cách kể chuyện<select id=aiPhong><option>Cảm xúc, giàu hình ảnh</option><option>Nhẹ nhàng, ấm áp</option><option>Hài hước, dí dỏm</option><option>Kịch tính, bất ngờ</option><option>Cổ tích, thơ mộng</option><option>Đời thường, chân thật</option><option>Truyền cảm hứng</option></select></label>
 </div>
 <div class=aihang><button type=button id=aiTao class=chinh><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/></svg>Tạo kịch bản</button><button type=button id=aiHuy>Đóng</button></div>
+<p id=aiLoi class=ailoi role=alert hidden></p>
 </div>
 <div id=aiKq class=aikq hidden>
-<div id=aiDang class=aidang role=status hidden><span class=ai-dots><i></i><i></i><i></i></span>AI đang viết kịch bản…</div>
+<div id=aiDang class=aidang role=status hidden><span class=ai-dots><i></i><i></i><i></i></span><span id=aiDangChu>AI đang viết kịch bản…</span></div>
 <div id=aiStat></div>
 <textarea id=aiText spellcheck=false aria-label="Kịch bản AI viết"></textarea>
 <div id=aiBao></div>
@@ -464,7 +467,7 @@ async function dsphim(){if(dsDang)return;dsDang=1;try{if(!window.dsUrl)await new
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai,c);d.append(q,c)}const cr=(i.doc_chua_ro||[]).filter(x=>!mt.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
  N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){daDs=0;$('ds').textContent=e.message}finally{dsDang=0}}
 // ---- AI viết kịch bản (stream SSE, dùng danh sách tài nguyên thật của phần mềm)
-let aiCtxCache=null,aiDang=false,aiAc=null,aiHuyNg=false,aiHetGio=false,aiHenKt=0;
+let aiCtxCache=null,aiDang=false,aiAc=null,aiHuyNg=false,aiHetGio=false,aiHenKt=0,aiKiemCache='';
 function aiCtx(){
  if(aiCtxCache)return aiCtxCache;
  const canh=[],daCo=new Set();
@@ -491,8 +494,9 @@ async function aiStream(payload,onDelta,signal){
   let j;try{j=JSON.parse(t)}catch{return false}
   if(j.error)throw Error(String(j.error.message||j.error).slice(0,200));
   const c=j.choices&&j.choices[0];
-  if(c){const d=c.delta||{},v=d.content!=null?d.content:c.message&&c.message.content!=null?c.message.content:c.text;if(typeof v==='string'&&v)onDelta(v);else if(d.reasoning_content)onDelta('')}
+  if(c){const d=c.delta||{},v=d.content!=null?d.content:c.message&&c.message.content!=null?c.message.content:c.text;if(typeof v==='string'&&v)onDelta(v);else onDelta('')}
   else if(typeof j.content==='string'&&j.content)onDelta(j.content);
+  else onDelta('');
   return false;
  };
  const ct=(r.headers.get('content-type')||'').toLowerCase();
@@ -506,7 +510,7 @@ async function aiStream(payload,onDelta,signal){
  const xuDong=line=>{
   if(line.endsWith('\r'))line=line.slice(0,-1);
   if(!line){if(cho){const t=cho;cho='';if(xu(t))daXong=true}return}
-  if(line.startsWith(':'))return;
+  if(line.startsWith(':')){onDelta('');return}
   if(!line.startsWith('data:'))return;
   let d=line.slice(5); if(d.startsWith(' '))d=d.slice(1);
   if(d.trim()==='[DONE]'){if(cho){const t=cho;cho='';xu(t)}cho='';daXong=true;return}
@@ -535,10 +539,13 @@ function aiKhoa(dang){
 }
 function aiCheck(t){
  clearTimeout(aiHenKt);
- const S=$('aiStat'),B=$('aiBao');S.replaceChildren();B.replaceChildren();
- const s=String(t||''); if(!s.trim())return;
+ const S=$('aiStat'),B=$('aiBao');
+ const s=String(t||''); if(!s.trim()){aiKiemCache='';S.replaceChildren();B.replaceChildren();return}
+ const khoa=che+'\0'+$('kb').value+'\0'+s;
+ if(khoa===aiKiemCache)return;
+ S.replaceChildren();B.replaceChildren();
  const them=(cls,chu)=>{const d=document.createElement('div');d.className=cls;d.textContent=chu;B.append(d)};
- let k;try{k=docKB(s,{kieu:che,giongKe:null})}catch(e){them('ai-loi','Không đọc được kịch bản: '+String(e&&e.message||e).slice(0,160));return}
+ let k;try{k=docKB(s,{kieu:che,giongKe:null})}catch(e){aiKiemCache='';them('ai-loi','Không đọc được kịch bản: '+String(e&&e.message||e).slice(0,160));return}
  let bao=(k.bao||[]).slice(); if(k.thieu&&k.thieu.length)bao=bao.filter(b=>!/chưa có (cảnh|đồ|hình)/i.test(b));
  const loi=k.loi||[],dem=l=>String(l.loi||'').split(/\s+/).filter(Boolean).length;
  const chu=loi.reduce((a,l)=>a+dem(l),0),giay=loi.reduce((a,l)=>a+Math.max(.7,dem(l)/(k.kieu==='ke'?4.6:4.2)),0);
@@ -564,6 +571,7 @@ function aiCheck(t){
  // docKB đăng ký/xoá tài nguyên VẼ dùng chung: trả lại trạng thái cho kịch bản thật đang có trong ô #kb
  const kbCu=$('kb').value,coVe=/VẼ\s+(CẢNH|ĐỒ|NGƯỜI)\s*[:：]/iu;
  if(kbCu.trim()&&kbCu.trim()!==s.trim()&&(coVe.test(s)||coVe.test(kbCu))){try{docKB(kbCu,tuy())}catch{}}
+ aiKiemCache=khoa;
 }
 async function chayAI(mode){
  if(aiDang)return;
@@ -576,28 +584,34 @@ async function chayAI(mode){
   payload.script=cu;payload.selection=cu.slice(ta.selectionStart,ta.selectionEnd);payload.yeuCau=$('aiSuaYc').value.trim();
   if(!payload.yeuCau){noi('Hãy nhập yêu cầu sửa.');$('aiSuaYc').focus();return}
  }
- aiKhoa(true);aiHuyNg=false;aiHetGio=false;clearTimeout(aiHenKt);
+ aiKhoa(true);aiHuyNg=false;aiHetGio=false;aiKiemCache='';clearTimeout(aiHenKt);
  const ac=new AbortController();aiAc=ac;
  ta.value='';$('aiKq').hidden=false;$('aiBao').replaceChildren();$('aiStat').replaceChildren();
- let full='',henVe=0,idle=0;
+ $('aiLoi').hidden=true;$('aiLoi').textContent='';$('aiDangChu').textContent='AI đang kết nối…';
+ let full='',henVe=0,lanVe=0,idle=0,coChu=false;
  const datIdle=()=>{clearTimeout(idle);idle=setTimeout(()=>{aiHetGio=true;try{ac.abort()}catch{}},75000)};
  datIdle();
  try{
+  const veNgay=()=>{henVe=0;lanVe=performance.now();ta.value=full;ta.scrollTop=ta.scrollHeight};
   await aiStream(payload,t=>{
-   full+=t;datIdle();
-   if(!henVe)henVe=requestAnimationFrame(()=>{henVe=0;ta.value=full;ta.scrollTop=ta.scrollHeight});
+   if(t){full+=t;coChu=true}
+   datIdle();
+   $('aiDangChu').textContent=coChu?'AI đang viết kịch bản…':'AI đang suy nghĩ…';
+   if(!henVe)henVe=setTimeout(veNgay,Math.max(0,90-(performance.now()-lanVe)));
   },ac.signal);
-  if(henVe){cancelAnimationFrame(henVe);henVe=0}
+  if(henVe){clearTimeout(henVe);henVe=0}
   full=aiSach(full);
   if(!full.trim())throw Error('AI không trả về nội dung, thử lại.');
   ta.value=full;ta.scrollTop=0;
   noi(mode==='new'?'AI đã viết xong kịch bản.':mode==='continue'?'AI đã viết tiếp kịch bản.':'AI đã sửa kịch bản.');
  }catch(e){
-  if(henVe){cancelAnimationFrame(henVe);henVe=0}
+  if(henVe){clearTimeout(henVe);henVe=0}
   full=aiSach(full);ta.value=full||cu;ta.scrollTop=ta.scrollHeight;
-  if(aiHuyNg)noi('Đã hủy tạo kịch bản.');
-  else if(aiHetGio)noi('AI phản hồi quá lâu, đã dừng. Bạn có thể bấm Tiếp tục viết.');
-  else if(!ac.signal.aborted)noi(String(e&&e.message||e).slice(0,160));
+  let loi='';
+  if(aiHuyNg)loi='Đã hủy tạo kịch bản.';
+  else if(aiHetGio)loi='AI phản hồi quá lâu, đã dừng. Bạn có thể bấm Tiếp tục viết.';
+  else if(!ac.signal.aborted)loi=String(e&&e.message||e).slice(0,200);
+  if(loi){noi(loi);$('aiLoi').textContent=loi;$('aiLoi').hidden=false}
  }finally{
   clearTimeout(idle);
   aiAc=null;aiKhoa(false);
@@ -608,9 +622,11 @@ async function chayAI(mode){
 const aiDlg=$('aiDlg'),aiMo=()=>{
  if(!$('aiYtuong').value.trim())$('aiYtuong').value=$('ytuong').value.trim();
  const d=$('dai').value;if([...$('aiDai').options].some(o=>o.value===d))$('aiDai').value=d;
- if($('aiText').value.trim()){$('aiKq').hidden=false;aiCheck($('aiText').value)}else $('aiKq').hidden=true;
+ const co=$('aiText').value.trim();$('aiKq').hidden=!co;
  if(!aiDlg.open)aiDlg.showModal();
- setTimeout(()=>{if(!aiDang)$('aiYtuong').focus()},30);
+ setTimeout(()=>{
+  if(!aiDang){$('aiYtuong').focus();if(co)aiCheck($('aiText').value)}
+ },30);
 };
 $('ai').onclick=aiMo;
 $('aiDong').onclick=()=>aiDlg.close();

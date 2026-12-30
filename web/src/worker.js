@@ -524,66 +524,92 @@ export default {
         const ac = new AbortController();
         const onAbort = () => ac.abort();
         if (req.signal) { if (req.signal.aborted) ac.abort(); else req.signal.addEventListener('abort', onAbort, { once: true }); }
-        let hetGio = false;
-        const timer = setTimeout(() => { hetGio = true; ac.abort(); }, 180000);
+        let hetGio = false, hoatDong = Date.now(), dong = false;
         const model = env.MEOAI_MODEL || MEOAI_MODEL;
         const body = JSON.stringify({
           model,
           messages: [{ role: 'system', content: aiSystem(opts.ctx, kieu) }, { role: 'user', content: aiUser(opts) }],
-          stream: true, temperature: 0.85, max_tokens: 7000,
+          stream: true, temperature: 0.85, max_tokens: 16000,
         });
-        let r = null, loiMang = '';
-        for (let lan = 0; lan < 2; lan++) {
-          if (ac.signal.aborted) break;
+        // Trả SSE về trình duyệt ngay, tự gửi nhịp giữ kết nối mỗi 10 giây để model suy nghĩ lâu không bị cắt.
+        const enc = new TextEncoder(), ts = new TransformStream(), wr = ts.writable.getWriter();
+        const gui = async s => { if (dong) return; try { await wr.write(enc.encode(s)); } catch (e) {} };
+        const guiLoi = msg => gui('data: ' + JSON.stringify({ error: { message: msg } }) + '\n\ndata: [DONE]\n\n');
+        const nhip = setInterval(() => {
+          if (dong) return;
+          if (Date.now() - hoatDong > 90000) { hetGio = true; ac.abort(); return; }
+          gui(': cho\n\n');
+        }, 10000);
+        (async () => {
+          let r = null, loiMang = '';
           try {
-            r = await fetch(MEOAI_BASE + '/chat/completions', {
-              method: 'POST', signal: ac.signal,
-              headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.MEOAI_API_KEY },
-              body,
-            });
+            for (let lan = 0; lan < 2; lan++) {
+              if (ac.signal.aborted) break;
+              try {
+                r = await fetch(MEOAI_BASE + '/chat/completions', {
+                  method: 'POST', signal: ac.signal,
+                  headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.MEOAI_API_KEY },
+                  body,
+                });
+              } catch (e) {
+                r = null; loiMang = String(e && e.message || e).slice(0, 200);
+                if (ac.signal.aborted) break;
+              }
+              if (r && r.ok) { hoatDong = Date.now(); break; }
+              if (r && r.status < 500 && r.status !== 429) break;
+              if (r) loiMang = 'HTTP ' + r.status;
+              r = null;
+              if (lan === 0 && !ac.signal.aborted) await new Promise(x => setTimeout(x, 700));
+            }
+            if (!r) {
+              if (hetGio) await guiLoi('AI phản hồi quá lâu, thử lại sau.');
+              else if (!ac.signal.aborted) await guiLoi('Không kết nối được AI (' + (loiMang || 'lỗi mạng') + ').');
+              return;
+            }
+            if (!r.ok) {
+              let msg = '';
+              try { const t = await r.text(); try { msg = String(JSON.parse(t)?.error?.message || JSON.parse(t)?.message || ''); } catch (e2) { msg = t; } } catch (e) { /* bỏ qua */ }
+              msg = msg.replace(/\s+/g, ' ').trim().slice(0, 200);
+              if (r.status === 401) await guiLoi('Khóa AI không hợp lệ hoặc đã hết hạn. Kiểm tra MEOAI_API_KEY trên máy chủ.');
+              else if (r.status === 402 || r.status === 429) await guiLoi('AI đang quá tải hoặc hết lượt gọi, thử lại sau ít phút.');
+              else await guiLoi('AI lỗi (' + r.status + ')' + (msg ? ': ' + msg : '') + '.');
+              return;
+            }
+            const ct = (r.headers.get('content-type') || '').toLowerCase();
+            if (!ct.includes('text/event-stream') || !r.body) {
+              let t = '';
+              try {
+                const txt = await r.text();
+                try {
+                  const j = JSON.parse(txt);
+                  t = String(j?.choices?.[0]?.message?.content ?? j?.choices?.[0]?.text ?? j?.error?.message ?? '');
+                } catch (e) { t = txt; }
+              } catch (e) { t = ''; }
+              t = t.trim();
+              if (!t) { await guiLoi('AI không trả về nội dung, thử lại.'); return; }
+              await gui('data: ' + JSON.stringify({ choices: [{ delta: { content: t } }] }) + '\n\ndata: [DONE]\n\n');
+              return;
+            }
+            const rd = r.body.getReader(), dec = new TextDecoder();
+            for (;;) {
+              const { value, done } = await rd.read();
+              if (done) break;
+              hoatDong = Date.now();
+              if (value && value.length) await gui(dec.decode(value, { stream: true }));
+            }
+            const cuoi = dec.decode(); if (cuoi) await gui(cuoi);
           } catch (e) {
-            r = null; loiMang = String(e && e.message || e).slice(0, 200);
-            if (ac.signal.aborted) break;
+            if (hetGio) await guiLoi('AI phản hồi quá lâu, thử lại sau.');
+            else if (!ac.signal.aborted) await guiLoi('Không kết nối được AI (' + String(e && e.message || e).slice(0, 200) + ').');
+          } finally {
+            if (dong) return;
+            dong = true; clearInterval(nhip);
+            try { req.signal && req.signal.removeEventListener('abort', onAbort); } catch (e) {}
+            try { await wr.close(); } catch (e) {}
           }
-          if (r && r.ok) break;
-          if (r && r.status < 500 && r.status !== 429) break;
-          if (r) loiMang = 'HTTP ' + r.status;
-          r = null;
-          if (lan === 0 && !ac.signal.aborted) await new Promise(x => setTimeout(x, 700));
-        }
-        if (!r) {
-          clearTimeout(timer);
-          if (hetGio) return err('AI phản hồi quá lâu, thử lại sau.', 504);
-          if (ac.signal.aborted) return err('Đã hủy yêu cầu.', 499);
-          return err('Không kết nối được AI (' + (loiMang || 'lỗi mạng') + ').', 502);
-        }
-        if (!r.ok) {
-          clearTimeout(timer);
-          if (ac.signal.aborted) return err('Đã hủy yêu cầu.', 499);
-          let msg = '';
-          try { const t = await r.text(); try { msg = String(JSON.parse(t)?.error?.message || JSON.parse(t)?.message || ''); } catch (e2) { msg = t; } } catch (e) { /* bỏ qua */ }
-          msg = msg.replace(/\s+/g, ' ').trim().slice(0, 200);
-          if (r.status === 401) return err('Khóa AI không hợp lệ hoặc đã hết hạn. Kiểm tra MEOAI_API_KEY trên máy chủ.', 502);
-          if (r.status === 402 || r.status === 429) return err('AI đang quá tải hoặc hết lượt gọi, thử lại sau ít phút.', 502);
-          return err('AI lỗi (' + r.status + ')' + (msg ? ': ' + msg : '') + '.', 502);
-        }
-        clearTimeout(timer);
-        const ct = (r.headers.get('content-type') || '').toLowerCase();
-        if (!ct.includes('text/event-stream') || !r.body) {
-          let t = '';
-          try {
-            const txt = await r.text();
-            try {
-              const j = JSON.parse(txt);
-              t = String(j?.choices?.[0]?.message?.content ?? j?.choices?.[0]?.text ?? j?.error?.message ?? '');
-            } catch (e) { t = txt; }
-          } catch (e) { t = ''; }
-          t = t.trim();
-          if (!t) return err('AI không trả về nội dung, thử lại.', 502);
-          const goi = 'data: ' + JSON.stringify({ choices: [{ delta: { content: t } }] }) + '\n\ndata: [DONE]\n\n';
-          return new Response(goi, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' } });
-        }
-        return new Response(r.body, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' } });
+        })();
+        gui(': bat dau\n\n');
+        return new Response(ts.readable, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' } });
       }
       am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
       if (am) return json(await status(env, am[1], 'am', AM_WF));
