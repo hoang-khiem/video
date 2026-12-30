@@ -1,5 +1,5 @@
 <!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kho hình Anime</title>
-<link rel=apple-touch-icon href=/apple-touch-icon.png><meta name=theme-color content="#f4f8fc">
+<link rel=apple-touch-icon href=https://baithi.truonghoangkhiem.site/media/uploads/site/448f44ea-2b45-4e08-9abb-12c1c3c8f881.png><meta name=theme-color content="#f4f8fc">
 <style>
 @font-face{font-family:T;src:url(/kc/chu.ttf);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -319,8 +319,8 @@ function veDo(g,w,h,id){
 
 const veAnh=j=>{
  const {x,cv}=j,g=cv.getContext('2d'),w=cv.width,h=cv.height;
- // Cảnh: render thật bằng hinhCanh (CPU) chỉ cho cảnh có lưới 3D/ảnh atl; cảnh kiểu cũ chỉ có dung (vd cánh đồng) dùng minh hoạ 2D vì hinhCanh gọi dung() gây nặng/đơ.
- if(j.nhom==='canh'){const K=KHO[x.id];if(K&&(K.luoi||K.anh)&&typeof hinhCanh==='function'){try{g.drawImage(hinhCanh(x.id,w,h,{gio:x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':''}),0,0);return}catch{}}veCanh(g,w,h,x)}
+ // Cảnh: render thật bằng hinhCanh (CPU) cho mọi cảnh có lưới 3D/ảnh atl/dung(); riêng Cánh đồng là cảnh vẽ 2D riêng (nen) nên dùng minh hoạ.
+ if(j.nhom==='canh'){const K=KHO[x.id];if(K&&x.id!=='canh_dong'&&(K.luoi||K.anh||K.dung)&&typeof hinhCanh==='function'){try{g.drawImage(hinhCanh(x.id,w,h,{gio:x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':''}),0,0);return}catch{}}veCanh(g,w,h,x)}
  else if(j.nhom==='nguoi')veNguoi(g,w,h,x.id);
  else if(j.nhom==='mat')veMat(g,w,h,x.code);
  else if(j.nhom==='cuchi')veCuChi(g,w,h,x.ten);

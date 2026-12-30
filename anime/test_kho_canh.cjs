@@ -15,4 +15,5 @@ for(const [id,c] of Object.entries(KHO)){
  assert.ok(c.dung||c.luoi,'cảnh không render được bằng hinhCanh (thiếu dung+luoi): '+id+' — '+c.ten);
  loai.push(c.dung?'dung':c.luoi?'luoi':'?');
 }
+assert.ok(/K\.luoi\|\|K\.anh\|\|K\.dung/.test(fs.readFileSync(path.join(__dirname,'..','web','src','anime_kho.html'),'utf8')),'trang Kho phải dùng hinhCanh cho cả cảnh chỉ có dung()');
 console.log('OK:',Object.keys(KHO).filter(k=>!KHO[k].tu).length,'cảnh đều render được bằng hinhCanh ('+loai.filter(x=>x==='dung').length+' dung, '+loai.filter(x=>x==='luoi').length+' luoi)');
