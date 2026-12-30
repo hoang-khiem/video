@@ -1,0 +1,18 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
+const base=path.join(__dirname);
+// đúng bundle /am/all.js (25 tệp)
+const files=['nguoi3d.js','mat.js','canh.js','phong.js','phongtro.js','nha.js','dien.js','vai.js','quanmi.js','do_vat.js','kho.js','canh_duhoc.js','canh_cotich.js','canh_cu.js','canh_them.js','cam_tay.js','khuon.js','cam_tay2.js','canh_khuon.js','hinh_do.js','dien_vien.js','may.js','ghep_vai.js','ve_them.js','ve_phang.js'];
+const code=files.map(f=>fs.readFileSync(path.join(base,f),'utf8')).join('\n;\n');
+const sandbox={console,setTimeout,document:{fonts:{load:()=>Promise.resolve()},createElement:()=>({getContext:()=>({}),toDataURL:()=>'',style:{}}),body:{append(){}}},navigator:{}};
+vm.createContext(sandbox);
+vm.runInContext(code+'\n;globalThis.__K=()=>KHO;globalThis.__t=()=>typeof hinhCanh;',sandbox,{filename:'bundle.js'});
+const KHO=sandbox.__K();
+// mọi cảnh trong kho phải vẽ được bằng hinhCanh: có dung hoặc luoi (anh là tuỳ chọn) + bundle có hinhCanh
+assert.strictEqual(sandbox.__t(),'function','bundle thiếu hinhCanh');
+const loai=[];
+for(const [id,c] of Object.entries(KHO)){
+ if(c.tu)continue;
+ assert.ok(c.dung||c.luoi,'cảnh không render được bằng hinhCanh (thiếu dung+luoi): '+id+' — '+c.ten);
+ loai.push(c.dung?'dung':c.luoi?'luoi':'?');
+}
+console.log('OK:',Object.keys(KHO).filter(k=>!KHO[k].tu).length,'cảnh đều render được bằng hinhCanh ('+loai.filter(x=>x==='dung').length+' dung, '+loai.filter(x=>x==='luoi').length+' luoi)');
