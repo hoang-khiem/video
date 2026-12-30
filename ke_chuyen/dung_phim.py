@@ -43,7 +43,7 @@ def giong_bac(g):
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
 
-def doc_giong(loi, work):
+def doc_giong(loi, work, bao=None):
     """Đọc mỗi câu vài lượt, cho Whisper nghe lại, giữ lượt rõ chữ nhất."""
     rx, mp = phat_am(); ra = []
     if os.environ.get('FAKE_TTS'):
@@ -68,6 +68,7 @@ def doc_giong(loi, work):
         if not f:                                                       # một câu hỏng không được làm hỏng cả phim
             p = os.path.join(work, f'g{i:03d}_im.wav'); n = int(SR * max(1, len(chu.split()) / 4)); wavfile.write(p, SR, np.zeros(n, np.int16)); cam.append(l['loi']); log('  BỎ QUA câu không đọc được:', l['loi'][:60]); f = [p]
         giong_cua.append(g); tep.append((chu, f)); log(f'  giọng {i + 1}/{len(loi)} {g}: {chu[:50]}')
+        if bao: bao('giong', i + 1, len(loi))
     kt = []; m = None
     try:
         from faster_whisper import WhisperModel
@@ -94,6 +95,7 @@ def doc_giong(loi, work):
                         else: break
                     except Exception: break
         if m: log(f'  nghe lại {i + 1}: {tot:.2f} | {nghe}')
+        if bao: bao('nghe', i + 1, len(tep))
         kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(doc_wav(best))
     return ra, kt
 

@@ -360,11 +360,12 @@ async function phatAm(env) {
 
 
 // Tiến trình (%) và thời gian còn lại ước tính cho phim Anime, dựa trên các job của GitHub Actions.
-function tinhTienAm(jobs, da, bayGio = Date.now()) {
+function tinhTienAm(jobs, da, bayGio = Date.now(), tienGiong = '') {
   da = Math.max(0, Number(da) || 0);
   const lay = re => jobs.find(j => re.test(j.name || ''));
   const gj = lay(/^giong\b/), cj = lay(/^ghep\b/), hj = jobs.filter(j => /^hinh\b/.test(j.name || ''));
   const mocCua = x => { const t = Date.parse(x || ''); return Number.isFinite(t) ? t : bayGio; };
+  const buocDangChay = j => { const s = ((j && j.steps) || []).find(x => x.status === 'in_progress'); return s ? (s.name || '') : ''; };
   const tienJob = (j, ten, truoc, sau, giayChinh) => {
     if (!j) return 0;
     if (j.status === 'completed') return 1;
@@ -387,7 +388,31 @@ function tinhTienAm(jobs, da, bayGio = Date.now()) {
   else p = 12 * giong;
   p = Math.max(1, Math.min(99, Math.round(p)));
   const con_lai = p >= 8 ? Math.max(15, Math.round(da * (100 - p) / p)) : null;
-  return { tien: p, da: Math.round(da), con_lai };
+  let viec = '';
+  if (gj && gj.status !== 'completed') {
+    const m = /^(giong|nghe) (\d+)\/(\d+)$/.exec(tienGiong || '');
+    if (m) viec = (m[1] === 'giong' ? 'Đang tạo giọng ' : 'Đang nghe lại giọng ') + m[2] + '/' + m[3];
+    else if (tienGiong === 'tron') viec = 'Đang trộn tiếng và làm ảnh bìa';
+    else if (tienGiong === 'chuanbi') viec = 'Đang chuẩn bị đọc lời';
+    else if (gj.status === 'in_progress') {
+      const b = buocDangChay(gj);
+      viec = /Doc loi/.test(b) ? 'Đang tạo giọng và nghe lại' : /upload|viec/.test(b) ? 'Đang chuẩn bị dựng hình' : 'Đang chuẩn bị đọc giọng';
+    }
+  }
+  if (!viec && hj.length) {
+    const xong = hj.filter(j => j.status === 'completed').length;
+    if (xong < hj.length) viec = xong || hj.some(j => j.status === 'in_progress') ? `Đang tạo hình ${xong}/${hj.length} khúc` : 'Đang chờ máy vẽ hình';
+  }
+  if (!viec && cj) {
+    const b = buocDangChay(cj);
+    if (/Dua phim len/.test(b)) viec = 'Đang đưa phim lên (bước 3/3)';
+    else if (/Ghep phim/.test(b)) viec = (hj.length ? `Đang ghép ${hj.length} khúc hình` : 'Đang ghép phim') + ' (bước 2/3)';
+    else if (cj.status === 'in_progress') viec = 'Đang chuẩn bị ghép phim (bước 1/3)';
+    else if (cj.status === 'completed') viec = 'Đang hoàn tất';
+  }
+  if (!viec && hj.length && hj.every(j => j.status === 'completed')) viec = 'Đang chuẩn bị ghép phim';
+  if (!viec && gj && gj.status === 'completed') viec = 'Đang chuẩn bị dựng hình';
+  return { tien: p, da: Math.round(da), con_lai, viec };
 }
 
 // ---------- trạng thái một video ----------
@@ -416,7 +441,16 @@ async function status(env, id, loai = 'job', wf = WF) {
   const t0 = Date.parse(since), da = Number.isFinite(t0) ? Math.max(0, Math.round((Date.now() - t0) / 1000)) : 0;
   if (loai === 'am' && run.status === 'in_progress') {
     const js = await ghJson(env, `/actions/runs/${run.id}/jobs?per_page=100`);
-    if (js && js.jobs && js.jobs.length) return { state: 'dang', url: run.html_url, since, ...tinhTienAm(js.jobs, da) };
+    if (js && js.jobs && js.jobs.length) {
+      const gj = js.jobs.find(j => /^giong\b/.test(j.name || ''));
+      let tienGiong = '';
+      if (gj && gj.status === 'in_progress' && run.head_sha) {
+        const cr = await ghJson(env, `/commits/${run.head_sha}/check-runs?check_name=${encodeURIComponent('am-' + id)}&filter=all&per_page=5`);
+        const c = cr && cr.check_runs && (cr.check_runs.find(x => x.status === 'in_progress') || cr.check_runs[0]);
+        tienGiong = (c && c.output && c.output.title) || '';
+      }
+      return { state: 'dang', url: run.html_url, since, ...tinhTienAm(js.jobs, da, Date.now(), tienGiong) };
+    }
   }
   return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, since, da };
 }

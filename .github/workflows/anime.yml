@@ -11,6 +11,7 @@ on:
         required: true
 permissions:
   contents: write
+  checks: write
 concurrency:
   group: am-${{ inputs.job_id }}
 # đường truyền đứng im 20 giây thì git tự bỏ, checkout thử lại ngay (từng treo 9 phút)
@@ -65,6 +66,7 @@ jobs:
           SO_LUOT: "2"
           BO_VE: egl
           GIAY_KHUC: "3"
+          GH_TOKEN: ${{ github.token }}
         run: |
           printf '%s' "$JOB" > job.json
           ~/venv/bin/python -u anime/lam_phim.py --giong job.json tam

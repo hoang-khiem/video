@@ -4,10 +4,35 @@ python anime/lam_phim.py --giong job.json tam      đọc lời, tính giờ -> 
 python anime/lam_phim.py --phan tam k              dựng khúc hình thứ k -> tam/hinh_kkk.mp4
 python anime/lam_phim.py --ghep tam out            ghép hình + tiếng -> out/<tên>.mp4, info.json
 FAKE_TTS=1: thử nhanh không cần giọng."""
-import base64, glob, json, os, re, subprocess, sys, threading, time, traceback, unicodedata
+import base64, glob, json, os, re, subprocess, sys, threading, time, traceback, unicodedata, urllib.request
 O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
 FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = 24; KHUC = float(os.environ.get('GIAY_KHUC', '6'))
 log = lambda *a: print(*a, flush=True)
+TD = {'id': None}   # check-run báo bước đang làm cho trang web đọc
+def baotien_goi(method, duong, body):
+    r = urllib.request.Request('https://api.github.com/repos/' + TD['repo'] + duong, data=json.dumps(body).encode(), method=method, headers={'Authorization': 'Bearer ' + TD['tok'], 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'hdvetay'})
+    with urllib.request.urlopen(r, timeout=5) as x: return json.loads(x.read() or b'{}')
+def baotien_tao(job):
+    tok = os.environ.get('GH_TOKEN'); repo = os.environ.get('GITHUB_REPOSITORY'); sha = os.environ.get('GITHUB_SHA')
+    if not (tok and repo and sha and job.get('id')): return
+    TD.update({'tok': tok, 'repo': repo, 'id': None, 'luc': 0.0, 'cuoi': '', 'loai': ''})
+    try:
+        d = baotien_goi('POST', '/check-runs', {'name': 'am-' + str(job['id']), 'head_sha': sha, 'status': 'in_progress', 'started_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'output': {'title': 'chuanbi', 'summary': ''}})
+        TD['id'] = d.get('id')
+    except Exception: TD['id'] = None
+def baotien(chuoi, gap=3):
+    if not TD.get('id') or chuoi == TD.get('cuoi'): return
+    loai = chuoi.split(' ')[0]; now = time.time()
+    if loai == TD.get('loai') and now - TD.get('luc', 0) < gap: return
+    TD.update({'cuoi': chuoi, 'loai': loai, 'luc': now})
+    try: baotien_goi('PATCH', f"/check-runs/{TD['id']}", {'status': 'in_progress', 'output': {'title': chuoi, 'summary': ''}})
+    except Exception: pass
+def baotien_xong(ok=True):
+    cid = TD.get('id')
+    if not cid: return
+    TD['id'] = None
+    try: baotien_goi('PATCH', f'/check-runs/{cid}', {'status': 'completed', 'conclusion': 'success' if ok else 'failure', 'completed_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'output': {'title': 'xong' if ok else 'loi', 'summary': ''}})
+    except Exception: pass
 def mo(p):
     a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']; mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
     if os.environ.get('BO_VE') == 'egl': a += ['--use-angle=gl-egl', '--disable-accelerated-2d-canvas']; mt['LIBGL_ALWAYS_SOFTWARE'] = '1'
@@ -24,11 +49,12 @@ def nhanh(x, k, sr):
 def giong(job, tam):
     from playwright.sync_api import sync_playwright
     import dung_phim as D
-    t0 = time.time(); os.makedirs(tam, exist_ok=True)
+    t0 = time.time(); os.makedirs(tam, exist_ok=True); baotien_tao(job)
     with sync_playwright() as p:
         b, pg, loi = mo(p); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
-        G, kt = D.doc_giong(kb['loi'], tam)
+        G, kt = D.doc_giong(kb['loi'], tam, lambda loai, i, n: baotien(f'{loai} {i}/{n}', 0 if i == n else 3))
+        baotien('tron', 0)
         if kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("async d=>{const t=await dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
@@ -37,6 +63,7 @@ def giong(job, tam):
         json.dump({'job': job, 'dai': dai, 'env': env, 'moc': moc, 'T': tl['T'], 'kb': {k: kb[k] for k in ('ten', 'kieu', 'bao', 'bai')}, 't0': t0,
                    'doc_chua_ro': [k['cau'] for k in kt if k['diem'] < .8][:20], 'cau_mat_tieng': [k['cau'] for k in kt if k.get('mat_tieng')][:20], 'chua_kiem_giong': any(k.get('chua_kiem') for k in kt)}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)
         json.dump(list(range(n)), open(f'{tam}/viec.json', 'w')); open(f'{tam}/bia_doc.jpg', 'wb').write(base64.b64decode(pg.evaluate("()=>biaKB().toDataURL('image/jpeg',.92)").split(',')[1])); b.close(); assert not loi, loi
+    baotien_xong(True)
     log(f"Tiếng xong sau {time.time() - t0:.0f}s, phim {tl['T']:.1f}s, chia {n} khúc"); return n
 def canh_treo():
     # trình duyệt đôi khi đứng im mãi: quá lâu không ra hình mới thì tự thoát để máy vẽ lại khúc này
@@ -90,4 +117,5 @@ if __name__ == '__main__':
         for k in range(giong(job, tam)): phan(tam, k)
         ghi(out, ghep(tam, out))
     except Exception as e:
+        baotien_xong(False)
         ghi(A[2] if A[0].startswith('--') else A[1], loi_(e)); sys.exit(1)
