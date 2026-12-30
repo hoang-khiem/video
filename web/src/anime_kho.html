@@ -197,8 +197,9 @@ function veMat(g,w,h,code){
  g.beginPath();g.ellipse(512,870,112,80,0,0,7);g.fill();
  const F=g.createRadialGradient(468,470,50,512,555,310);F.addColorStop(0,'#ffd4ae');F.addColorStop(1,'#f0b489');g.fillStyle=F;g.beginPath();g.ellipse(512,545,280,290,0,0,7);g.fill();
  g.restore();
- matNguoi(code);
+ matNguoi(code==='khoc'?'buon':code);
  g.drawImage(FC,176,170,box,box,0,0,w,h);
+ if(code==='khoc'){g.fillStyle='rgba(120,190,255,.72)';for(const sgn of[-1,1]){g.beginPath();g.ellipse(w*(.5+sgn*.11),h*.56,w*.028,h*.038,0,0,7);g.fill();g.beginPath();g.ellipse(w*(.5+sgn*.13),h*.64,w*.02,h*.028,0,0,7);g.fill();}}
 }
 
 // ===== NGƯỜI: chân dung 2D từ màu áo/tóc/da của VAI =====
@@ -318,8 +319,8 @@ function veDo(g,w,h,id){
 
 const veAnh=j=>{
  const {x,cv}=j,g=cv.getContext('2d'),w=cv.width,h=cv.height;
- // Cảnh: render thật bằng hinhCanh (CPU, cùng kiểu ảnh trang Máy vẽ/Kể chuyện); cảnh không có lưới 3D hoặc lỗi thì mới dùng minh hoạ
- if(j.nhom==='canh'){const K=KHO[x.id];if(K&&(K.dung||K.luoi)&&typeof hinhCanh==='function'){try{g.drawImage(hinhCanh(x.id,w,h,{gio:x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':''}),0,0);return}catch{}}veCanh(g,w,h,x)}
+ // Cảnh: render thật bằng hinhCanh (CPU) chỉ cho cảnh có lưới 3D/ảnh atl; cảnh kiểu cũ chỉ có dung (vd cánh đồng) dùng minh hoạ 2D vì hinhCanh gọi dung() gây nặng/đơ.
+ if(j.nhom==='canh'){const K=KHO[x.id];if(K&&(K.luoi||K.anh)&&typeof hinhCanh==='function'){try{g.drawImage(hinhCanh(x.id,w,h,{gio:x.buoi==='dem'?'dem':x.buoi==='chieu'?'chieu':''}),0,0);return}catch{}}veCanh(g,w,h,x)}
  else if(j.nhom==='nguoi')veNguoi(g,w,h,x.id);
  else if(j.nhom==='mat')veMat(g,w,h,x.code);
  else if(j.nhom==='cuchi')veCuChi(g,w,h,x.ten);
