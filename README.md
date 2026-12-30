@@ -120,6 +120,7 @@ KẾT: Đi xa mấy năm, | mẹ vẫn hỏi một câu.
 ```
 
 Trang **Anime** còn nhận cả truyện viết thường, không cần định dạng: máy tự chọn cảnh và cử chỉ.
+Bấm **Kho hình** (hoặc mở `/anime/kho`) để xem trước và chép nhanh câu lệnh cảnh, nhân vật, nét mặt, cử chỉ, đồ vật.
 
 Kịch bản mẫu nằm ở `anime/mau/`, `tong_tai/phim/`, `ke_chuyen/MAU_*.txt` và `KICH_BAN_MAU.txt`. Cách viết kỹ hơn cho trang Vẽ tay và Kể chuyện: [docs/CHI_TIET_KICH_BAN.md](docs/CHI_TIET_KICH_BAN.md).
 

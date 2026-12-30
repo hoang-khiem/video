@@ -4,6 +4,7 @@ import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
 import KT_PAGE from './kich_tinh.html';
 import AM_PAGE from './anime.html';
+import AM_KHO from './anime_kho.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 import MAN_HINH from './man_hinh.html';     // màn hình đang tải: chèn trước <style> đầu tiên, chạy riêng trên compositor nên vẫn mượt khi máy nặng
@@ -67,6 +68,19 @@ async function rawFile(env, path) {
   const r = await gh(env, `/contents/${path}`, { headers: { accept: 'application/vnd.github.raw' } });
   if (r.ok) return r;
   return fetch(`https://raw.githubusercontent.com/${env.REPO}/main/${path}`);   // kho công khai: đọc thẳng khi GitHub API lỗi hoặc hết lượt
+}
+
+// Thứ tự nạp các tệp vẽ của Anime (phải khớp thứ tự cũ trong anime.html)
+const AM_JS_FILES = ['nguoi3d', 'mat', 'canh', 'phong', 'phongtro', 'nha', 'dien', 'vai', 'quanmi', 'do_vat', 'kho', 'canh_duhoc', 'canh_cotich', 'canh_cu', 'canh_them', 'cam_tay', 'khuon', 'cam_tay2', 'canh_khuon', 'hinh_do', 'dien_vien', 'may', 'ghep_vai', 've_them'];
+let AM_JS_CACHE = { at: 0, body: '' };
+async function amBundle(env) {
+  if (AM_JS_CACHE.body && Date.now() - AM_JS_CACHE.at < 300000) return AM_JS_CACHE.body;
+  const rs = await Promise.all(AM_JS_FILES.map(f => rawFile(env, `anime/${f}.js`)));
+  if (rs.some(r => !r.ok)) return null;
+  const parts = await Promise.all(rs.map(r => r.text()));
+  const body = parts.map(s => s.replace(/\s+$/, '')).join('\n;\n') + '\n';
+  AM_JS_CACHE = { at: Date.now(), body };
+  return body;
 }
 
 // ---------- Claude viết kịch bản (cần CLAUDE_KEY) ----------
@@ -263,6 +277,9 @@ export default {
     if (p === '/anime' || p === '/anime/') {
       return trang(AM_PAGE);
     }
+    if (p === '/anime/kho' || p === '/anime/kho/') {
+      return trang(AM_KHO);
+    }
     if (p === '/kich-tinh' || p === '/kich-tinh/') {
       return trang(KT_PAGE);
     }
@@ -293,6 +310,12 @@ export default {
     }
     try {
       // ---------- PHIM ANIME (vẽ bằng code) ----------
+      // gộp 24 tệp vẽ thành một tệp: trang chỉ gửi 1 yêu cầu thay vì 24
+      if (p === '/am/all.js') {
+        const js = await amBundle(env);
+        if (js == null) return new Response('Không có', { status: 502 });
+        return new Response(js, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'private, max-age=300' } });
+      }
       let am = p.match(/^\/am\/(?:([a-z0-9_]+)\.js|mau\/([a-z_]+)\.txt)$/);
       if (am) {
         const r = await rawFile(env, am[1] ? `anime/${am[1]}.js` : `anime/mau/${am[2]}.txt`);
@@ -333,7 +356,7 @@ export default {
         const lenh = String((await req.json()).lenh || '');
         if (lenh.length < 200 || lenh.length > 9000) return err('Câu lệnh vẽ không hợp lệ.');
         if (!env.AI) return err('Chưa bật máy tự vẽ.', 503);
-        const { t, loi } = await goiAI(env, lenh, x => /VẼ\s+(ĐỒ|CẢNH|NGƯỜI)/iu.test(x));
+        const { t, loi } = await goiAI(env, lenh, x => /VẼ\s+(ĐỒ|CẢNH|NGƯỜI)\s*[:：]/iu.test(x));
         if (t) return json({ ok: true, ve: t });
         return err('Máy tự vẽ đang bận hoặc hết lượt miễn phí hôm nay (' + loi + ').', 503);
       }
