@@ -29,7 +29,7 @@ def giong(job, tam):
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
         G, kt = D.doc_giong(kb['loi'], tam)
         if kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
-        dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
+        dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("async d=>{const t=await dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
         subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-15:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', f'{tam}/tieng.m4a'], check=True)
         N = int(round(tl['T'] * FPS)); n = max(1, min(20, -(-N // int(KHUC * FPS)))); moc = [N * i // n for i in range(n + 1)]
@@ -49,7 +49,7 @@ def phan(tam, k):
     nhip = canh_treo()
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
     with sync_playwright() as p:
-        b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e])=>{dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
+        b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('async ([d,e])=>{await dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
         f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, c):
             f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.93)", i / FPS).split(',')[1])); nhip[:] = [time.time(), 45]
@@ -63,7 +63,7 @@ def ghep(tam, out):
     open(f'{tam}/ds.txt', 'w').write(''.join(f"file 'hinh_{k:03d}.mp4'\n" for k in range(n))); subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tam}/ds.txt', '-i', f'{tam}/tieng.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', f'{out}/{ten}.mp4'], check=True)
     os.replace(f'{tam}/bia_doc.jpg', f'{out}/bia_doc.jpg')
     return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4', 'co_doc': True, 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
-XEM = '''([s,o,b])=>{const kb=docKB(s,o);if(!kb.loi.length)return null;dungKB(kb,kb.loi.map(l=>Math.max(.7,l.loi.split(/\\s+/).length/(kb.kieu==='ke'?4.6:4.2))));ENV_=[.5];
+XEM = '''async ([s,o,b])=>{const kb=docKB(s,o);if(!kb.loi.length)return null;await dungKB(kb,kb.loi.map(l=>Math.max(.7,l.loi.split(/\\s+/).length/(kb.kieu==='ke'?4.6:4.2))));ENV_=[.5];
  const S=TL_.shots.filter(s=>s.t1-s.t0>.7).slice(0,60),V=kb.tuVe.slice(0,12),n=S.length+V.length,cot=6,w=360,h=640,a=cvs(cot*w,Math.ceil(n/cot)*h),g=a.getContext('2d');window.XT={S,V,cot,w,h,a,g};return{n:S.length,ve:V.map(v=>v.id),cot,tong:n,ten:kb.ten};}'''
 XEM1 = '''i=>{const{S,V,cot,w,h,g}=XT,x=i%cot*w,y=(i/cot|0)*h;if(i<S.length){const s=S[i];veKB(s.t0+(s.t1-s.t0)*.6);g.drawImage(C,x,y,w,h);}else{const v=V[i-S.length];if(v.loai==='nguoi')g.drawImage(anhVai(v.id,w,h),x,y,w,h);else if(v.loai==='do'){g.fillStyle='#efe3ce';g.fillRect(x,y,w,h);g.drawImage(anhVat(v.id,360),x,y+(h-w)/2,w,w);}else{xemCanh(v.id,undefined,1,0);g.drawImage(C,x,y,w,h);}}}'''
 def xem(job, out):
