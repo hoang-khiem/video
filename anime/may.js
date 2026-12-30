@@ -105,8 +105,8 @@ const CANH_={};function layCanh(id,b){const k=id+':'+b;if(CANH_[k]){CANH_[k].dun
  // vi tri dung da tinh luu theo khoi canh: lan sau khong dung luoi 3D nua, trinh duyet khong bi dong khi mo trang
  function choCua(id,n){const k=id+n;if(hopCanh[k])return hopCanh[k];const D=KHO[id];const ck=id+'|'+n,f=(D.dung||D.luoi).toString(),fp=f.length+':'+f.slice(0,40);
  if(CHO[ck]&&CHO[ck].fp===fp)return hopCanh[k]=CHO[ck].cho;
- let L;if(D.luoi)L=D.luoi();else{L=new Luoi();if(!L_||!L_.hoa){L_=L_||{};L_.hoa=L_.hoa||(R=>[...Array(34)].map(()=>[R(),R(),R(),R()]))(sr(77));}D.dung(L,D.buoi[0]);}
- const r=hopCanh[k]=choDung({...D,vat:L.b},n);
+ let L;if(D.luoi)L=D.luoi();else if(!window.AM_YEU){L=new Luoi();if(!L_||!L_.hoa){L_=L_||{};L_.hoa=L_.hoa||(R=>[...Array(34)].map(()=>[R(),R(),R(),R()]))(sr(77));}D.dung(L,D.buoi[0]);}
+ const r=hopCanh[k]=choDung({...D,vat:L?L.b:[]},n);
  try{CHO[ck]={fp,cho:r};localStorage.setItem('amcho',JSON.stringify(CHO))}catch{}
  return r;}
 const PHAN=(s,max=24)=>{const w=s.split(/\s+/),D=[];let l='';for(const x of w){if(l&&(l+' '+x).length>max){D.push(l);l=x;}else l=l?l+' '+x:x;}if(l)D.push(l);const R=[];let i=0;while(i<D.length){const con=D.length-i;R.push(D.slice(i,i+(con===3?3:2)).join('|'));i+=con===3?3:2;}return R;};

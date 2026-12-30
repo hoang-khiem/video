@@ -292,7 +292,7 @@ async function doclai(){danh();luu();const v=++vong;$('anhs').replaceChildren();
  $('go').disabled=dangdung||dangtuve;hienVe()}
 // ---- máy tự vẽ thứ còn thiếu
 // Máy để bàn thường không kham nổi bộ vẽ 3D (trình duyệt đứng hình), nên nhờ máy chủ vẽ. Điện thoại đời mới tự vẽ được.
-const YEU=(()=>{const u=navigator.userAgent,dt=/iPhone|iPad|Android/.test(u)||/Macintosh/.test(u);if(!dt||nho('amyeu'))return true;if(nho('amdangve')){nho('amyeu','1');nho('amdangve',null);return true}return false})(),anhMC={};
+const YEU=(()=>{const u=navigator.userAgent,dt=/iPhone|iPad|Android/.test(u)||/Macintosh/.test(u);if(!dt||nho('amyeu'))return true;if(nho('amdangve')){nho('amyeu','1');nho('amdangve',null);return true}return false})(),anhMC={};window.AM_YEU=YEU;
 let dangtuve=0,hentv=0,lyVe='';const daHoi=new Set(),kh=x=>x.loai+':'+x.ten,tomTat=()=>kbo?kbo.loi.map(l=>l.loi).join(' '):''
 const themVe=b=>{const o=$('kb'),a=o.selectionStart,e=o.selectionEnd;o.value=o.value.trimEnd()+'\n\n'+b+'\n';try{o.setSelectionRange(a,e)}catch{}}
 const boVe=x=>{const o=$('kb');o.value=xoaVe(o.value,x.loai,x.ten)+'\n'}
