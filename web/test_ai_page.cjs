@@ -43,10 +43,13 @@ assert.ok(/import AI_PAGE from '\.\/ai\.html'/.test(worker), 'worker chưa impor
 const route = worker.match(/if \(p === '\/ai' \|\| p === '\/ai\/'\) \{[\s\S]*?\n    \}/);
 assert.ok(route && /new Response\(AI_PAGE/.test(route[0]) && !/trang\(/.test(route[0]), 'route /ai chưa trả trang riêng');
 assert.ok(route.index < worker.indexOf('if (!await authed(req, env))'), 'route /ai phải nằm trước bước kiểm tra đăng nhập như /anime');
-assert.ok(/<a href="\/ai" class=aiTuyChinh/.test(anime), 'trang Anime chưa có link sang /ai');
-for (const id of ['aiReasoning', 'aiTheLoai', 'aiDai', 'aiVai', 'aiPhong', 'aiUrl', 'aiToken', 'aiModel']) {
-  assert.ok(anime.includes('id=' + id) || anime.includes('id="' + id + '"'), 'trang Anime mất #' + id);
+const nav = anime.match(/<nav id=buoc[\s\S]*?<\/nav>/);
+assert.ok(nav && /<a href="\/ai"[\s\S]*?<\/b>AI<\/a>/.test(nav[0]), 'thanh bước trang Anime chưa có mục AI dẫn tới /ai');
+assert.ok(/<a id=ai class=nut href="\/ai"/.test(anime), 'nút viết kịch bản bằng AI ở bước 2 chưa dẫn tới /ai');
+for (const marker of ['data-b=6', 'id=secAi', 'id=aiYtuong', 'id=cdDlg', 'id=aiUrl', 'id=aiToken', 'id=aiModel', 'id=aiReasoning', 'id=aiTheLoai']) {
+  assert.ok(!anime.includes(marker), 'trang Anime vẫn còn AI cũ: ' + marker);
 }
+assert.ok(/s=JSON\.parse\(nho\('amweb'\)/.test(anime), 'trang Anime ghi đè mất cài đặt /ai trong amweb');
 
 // Chạy thử aiSach và aiCheckTinh trích từ ai.html
 const sb = { };

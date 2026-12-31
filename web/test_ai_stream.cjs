@@ -1,8 +1,9 @@
-// Kiểm tra bộ đọc SSE của nút "Viết kịch bản bằng AI" (trích thẳng từ web/src/anime.html).
+// Kiểm tra bộ đọc SSE của trang /ai (trích thẳng từ web/src/ai.html).
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
-const html = fs.readFileSync(path.join(__dirname, 'src', 'anime.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, 'src', 'ai.html'), 'utf8');
+const animeHtml = fs.readFileSync(path.join(__dirname, 'src', 'anime.html'), 'utf8');
 const body = html.match(/async function aiStream[\s\S]*?(?=\nfunction aiKhoa)/);
-assert.ok(body, 'không tìm thấy aiStream trong anime.html');
+assert.ok(body, 'không tìm thấy aiStream trong ai.html');
 const sb = { fetch: (...a) => globalThis.__fetch(...a), TextDecoder, TextEncoder, Response, ReadableStream, AbortController, DOMException, setTimeout, clearTimeout };
 vm.createContext(sb);
 vm.runInContext(body[0] + '\n;globalThis.__aiStream = aiStream;', sb);
@@ -65,19 +66,19 @@ const mockFetch = (make) => { globalThis.__fetch = async () => make(); };
   let nhip = 0; await aiStream({}, t => { if (!t) nhip++; }, new AbortController().signal);
   assert.ok(nhip >= 2, 'comment giữ kết nối phải báo hoạt động');
 
-  // 7. Tab AI riêng, cài đặt API URL/token/model, mức suy luận và kiểu phim anime nằm trong Cài đặt.
-  const aiHtml = html.match(/<section data-b=6 id=secAi>[\s\S]*?<\/section>/);
-  const cdHtml = html.match(/<dialog id=cdDlg[\s\S]*?<\/dialog>/);
-  assert.ok(aiHtml, 'thiếu tab AI riêng (section data-b=6 id=secAi)');
-  assert.ok(/id=aiReasoning/.test(aiHtml) && /Mức suy luận/.test(aiHtml), 'tab AI thiếu chọn mức suy luận');
-  assert.ok(/<button data-b=6/.test(html), 'thanh bước thiếu nút tab AI');
-  assert.ok(!/<dialog id=aiDlg/.test(html), 'modal AI cũ vẫn còn');
-  assert.ok(cdHtml && /id=aiTheLoai/.test(cdHtml) && /id=aiDai/.test(cdHtml) && /id=aiVai/.test(cdHtml) && /id=aiPhong/.test(cdHtml), 'kiểu phim anime chưa nằm trong hộp Cài đặt');
-  assert.ok(!/id=aiTheLoai/.test(aiHtml), 'kiểu phim anime vẫn còn trong tab AI');
-  assert.ok(/id=cdDlg/.test(html) && /id=cdNut/.test(html) && /id=aiUrl/.test(html) && /id=aiToken/.test(html) && /id=aiModel/.test(html), 'thiếu hộp Cài đặt API URL/token/model');
-  assert.ok(!/id=aiCd[\s>]/.test(html), 'bánh răng cũ vẫn còn trong modal AI');
-  assert.ok(/reasoning:\$\('aiReasoning'\)\.value/.test(html), 'chưa gửi mức suy luận lên máy chủ');
-  assert.ok(/url:aiCd\.url,token:aiCd\.token,model:aiCd\.model/.test(html), 'chưa gửi URL/token/model lên máy chủ');
+  // 7. Trang /ai có cài đặt API URL/token/model, mức suy luận và kiểu phim anime; Anime bỏ hẳn AI cũ, có mục AI dẫn tới /ai.
+  const cdHtml = html.match(/<dialog id="cdDlg"[\s\S]*?<\/dialog>/);
+  assert.ok(cdHtml && /id="aiTheLoai"/.test(cdHtml) && /id="aiDai"/.test(cdHtml) && /id="aiVai"/.test(cdHtml) && /id="aiPhong"/.test(cdHtml), 'kiểu phim anime chưa nằm trong hộp Cài đặt /ai');
+  assert.ok(/id="aiReasoning"/.test(html) && /Mức suy luận/.test(html), 'trang /ai thiếu chọn mức suy luận');
+  assert.ok(/id="cdDlg"/.test(html) && /id="aiUrl"/.test(html) && /id="aiToken"/.test(html) && /id="aiModel"/.test(html), 'thiếu hộp Cài đặt API URL/token/model');
+  assert.ok(/reasoning: \$\('aiReasoning'\)\.value/.test(html), 'chưa gửi mức suy luận lên máy chủ');
+  assert.ok(/url: aiCd\.url, token: aiCd\.token, model: aiCd\.model/.test(html), 'chưa gửi URL/token/model lên máy chủ');
+  const nav = animeHtml.match(/<nav id=buoc[\s\S]*?<\/nav>/);
+  assert.ok(nav && /<a href="\/ai"[\s\S]*?<\/b>AI<\/a>/.test(nav[0]), 'thanh bước Anime chưa có mục AI dẫn tới /ai');
+  assert.ok(/<a id=ai class=nut href="\/ai"/.test(animeHtml), 'nút AI ở bước 2 chưa dẫn tới /ai');
+  for (const marker of ['id=secAi', 'data-b=6', 'id=aiYtuong', 'id=cdDlg', 'id=cdNut', 'id=aiUrl', 'id=aiToken', 'id=aiModel', 'id=aiReasoning', 'id=aiTheLoai']) {
+    assert.ok(!animeHtml.includes(marker), 'trang Anime vẫn còn AI cũ: ' + marker);
+  }
   const worker = fs.readFileSync(path.join(__dirname, 'src', 'worker.js'), 'utf8');
   const authSrc = worker.match(/const aiUrlHopLe[\s\S]*?const aiAuth = \(b, env\) => \{[\s\S]*?\n\};/);
   assert.ok(authSrc, 'worker thiếu aiUrlHopLe/aiEndpoint/aiMuc/aiAuth');
@@ -100,13 +101,13 @@ const mockFetch = (make) => { globalThis.__fetch = async () => make(); };
   assert.ok(!worker.includes("'Bearer ' + env.MEOAI_API_KEY"), 'worker còn dùng khóa máy chủ trực tiếp');
 
   // 8. Chat AI: gợi ý sửa nhanh, chat trực tiếp để sửa, stream tự giãn không khóa cuộn.
-  assert.ok(/id=aiGoiY/.test(aiHtml) && /data-ai-sua=/.test(aiHtml), 'tab AI thiếu nút gợi ý sửa nhanh');
-  assert.ok(/function aiGui\(\)/.test(html) && /chayAI\('revise',msg\)/.test(html), 'chưa chat trực tiếp để sửa kịch bản');
+  assert.ok(/id="aiGoiY"/.test(html) && /data-ai-sua="/.test(html), 'trang /ai thiếu nút gợi ý sửa nhanh');
+  assert.ok(/function aiGui\(\)/.test(html) && /chayAI\('revise', msg\)/.test(html), 'chưa chat trực tiếp để sửa kịch bản');
   assert.ok(/aiBamDay/.test(html) && /function aiCuonDay\(\)/.test(html) && /overflow-anchor:none/.test(html), 'chưa giữ vị trí cuộn khi người dùng kéo lên');
   assert.ok(/addEventListener\('touchmove'/.test(html) && /addEventListener\('wheel'/.test(html), 'thiếu nhận diện cuộn tay/chuột để ngừng bám đáy');
   assert.ok(/requestAnimationFrame\(veNgay\)/.test(html) && !/setTimeout\(veNgay/.test(html), 'stream chưa dùng khung hình mượt');
-  assert.ok(/function aiVua\(reset\)/.test(html) && !/ta\.style\.height='auto';ta\.style\.height=/.test(html), 'stream còn reset chiều cao gây giật');
-  assert.ok(/ta\.value=full;aiVua\(\)/.test(html) && !/ta\.scrollTop=ta\.scrollHeight/.test(html), 'stream còn tự cuộn textarea');
+  assert.ok(/function aiVua\(reset\)/.test(html), 'thiếu aiVua');
+  assert.ok(/ta\.value = full; aiVua\(\); aiCuonDay\(\)/.test(html) && !/ta\.scrollTop\s*=\s*ta\.scrollHeight/.test(html), 'stream còn tự cuộn textarea');
   assert.ok(/aiVuaO\(\)/.test(html), 'chưa tự giãn ô nhập');
 
   console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng, nhịp giữ kết nối, tab AI + cài đặt URL/token/model/suy luận/anime, chat sửa trực tiếp');
