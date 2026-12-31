@@ -7,7 +7,7 @@ new vm.Script(scripts[scripts.length - 1][1], { filename: 'anime-inline.js' });
 assert.ok(/<section data-b=5 id=sec5>/.test(html), 'thiếu tab tạo loạt riêng');
 assert.ok(/<button data-b=5[^>]*>.*?Tạo loạt<\/button>/.test(html), 'thiếu nút tab Tạo loạt');
 assert.ok(!/id=amloatHop/.test(html), 'không để lại khối tạo loạt cũ trong bước 3');
-assert.ok(/repeat\(5,1fr\)/.test(html), 'thanh tab mobile phải chia 5 cột');
+assert.ok(/repeat\(6,minmax\(0,1fr\)\)/.test(html), 'thanh tab mobile phải chia 6 cột');
 assert.ok(/id=amloatCd/.test(html) && /function capNhatCdLoat/.test(html), 'thiếu dòng cài đặt đang dùng trong tab tạo loạt');
 const body = html.match(/function tachLoat\(s\)\{[\s\S]*?\n\}/);
 assert.ok(body, 'không tìm thấy tachLoat trong anime.html');
@@ -91,6 +91,8 @@ vm.runInContext(loatSrc + '\n;globalThis.__chayLoat = chayLoat;', ctx);
   assert.deepEqual(cancels, ['/actions/runs/1/cancel', '/actions/runs/3/cancel'], 'chỉ hủy run đang chờ/chạy');
   assert.deepEqual(hkq.huy.sort(), ['ida', 'idc']);
   assert.ok(/id=amloatDung/.test(html) && /async function dungLoat/.test(html), 'thiếu nút dừng tạo trong tab tạo loạt');
+  assert.ok(/id=amloatDung/.test(html) && /async function dungLoat/.test(html), 'thiếu nút dừng tạo trong tab tạo loạt');
+  assert.ok(/el\('button','loatDung','Dừng'\)/.test(html) && /async function dungMot\(k\)/.test(html), 'thiếu nút dừng riêng từng video');
   const stopSrc = html.slice(html.indexOf('let loatPhien=0'), html.indexOf("$('amloat').oninput"))
     + html.slice(html.indexOf('const nghiLoat='), html.indexOf("$('amtaoLoat')"));
   let pendingSend = null;
@@ -113,7 +115,7 @@ vm.runInContext(loatSrc + '\n;globalThis.__chayLoat = chayLoat;', ctx);
     },
   };
   vm.createContext(sctx);
-  vm.runInContext(stopSrc + '\n;globalThis.__chayLoat = chayLoat; globalThis.__dungLoat = dungLoat;', sctx);
+  vm.runInContext(stopSrc + '\n;globalThis.__chayLoat = chayLoat; globalThis.__dungLoat = dungLoat; globalThis.__dungMot = dungMot;', sctx);
   // Dừng khi đang gửi loạt: run vừa được cấp id vẫn phải bị hủy.
   let traLoat;
   pendingSend = new Promise(r => { traLoat = r; });
@@ -128,5 +130,31 @@ vm.runInContext(loatSrc + '\n;globalThis.__chayLoat = chayLoat;', ctx);
   const huy = stopCalls.filter(c => c[0] === '/api/am/dung').flatMap(c => (c[1].ids || []));
   assert.ok(huy.includes('idb') && huy.includes('idc'), 'phải báo máy chủ hủy cả run đã có id lẫn run vừa gửi xong');
   assert.ok(!stopCalls.some(c => c[0].startsWith('/api/am/trangthai/')), 'không được tiếp tục hỏi trạng thái sau khi dừng');
-  console.log('OK: tachLoat, gui loat mot luot, dung loat va cu phap script anime.html');
+  // Dừng riêng một video: chỉ đánh dấu dừng đúng video đó và hủy đúng run của nó.
+  stopDb.length = 0;
+  stopDb.push(
+    { k: 'b', ten: 'Đang dựng', id: 'idb', st: 'dang', tien: 40 },
+    { k: 'c', ten: 'Đang chờ', id: 'idc', st: 'cho' },
+  );
+  stopCalls.length = 0;
+  await sctx.__dungMot('b');
+  assert.deepEqual(stopDb.map(x => x.st), ['dung', 'cho'], 'chỉ dừng đúng video được bấm');
+  assert.ok(!stopDb[0].tien, 'xóa tiến trình của video đã dừng riêng');
+  assert.deepEqual(stopCalls.filter(c => c[0] === '/api/am/dung').map(c => c[1].ids), [['idb']], 'chỉ hủy run của video được bấm');
+  // Video chưa gửi xong mà bị dừng riêng thì run vừa được cấp id vẫn phải bị hủy.
+  stopDb.length = 0;
+  stopDb.push({ k: 'z', ten: 'Chưa gửi', st: 'moi', script: 'TÊN: Z\nKỂ: câu đủ dài để dựng phim.' });
+  stopCalls.length = 0;
+  let traLoat2;
+  pendingSend = new Promise(r => { traLoat2 = r; });
+  const chay2 = sctx.__chayLoat();
+  await new Promise(r => setImmediate(r));
+  await sctx.__dungMot('z');
+  traLoat2({ ok: true, ds: [{ id: 'idz' }] });
+  await chay2;
+  await new Promise(r => setImmediate(r));
+  assert.strictEqual(stopDb[0].st, 'dung');
+  assert.ok(stopCalls.some(c => c[0] === '/api/am/dung' && (c[1].ids || []).includes('idz')), 'phải hủy run vừa gửi xong của video đã dừng riêng');
+  assert.strictEqual(sctx.loatChay, 0, 'dừng riêng video cuối phải giải phóng hàng đợi để loạt mới chạy được');
+  console.log('OK: tachLoat, gui loat mot luot, dung loat, dung tung video va cu phap script anime.html');
 })().catch(e => { console.error(e); process.exit(1); });

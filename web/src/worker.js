@@ -156,6 +156,7 @@ const aiEndpoint = base => {
   const b = String(base || '').trim().replace(/\/+$/, '');
   return /\/chat\/completions$/i.test(b) ? b : b + '/chat/completions';
 };
+const aiMuc = v => ['low', 'medium', 'high'].includes(v) ? v : '';
 const aiAuth = (b, env) => {
   const token = String(b && b.token || '').replace(/\s+/g, '').slice(0, 400);
   const model = String(b && b.model || '').replace(/[^A-Za-z0-9._:/-]/g, '').slice(0, 120);
@@ -630,6 +631,7 @@ export default {
         if (mode === 'revise' && !yeuCau) return err('Hãy nhập yêu cầu sửa.');
         const dai = Math.min(10, Math.max(0.5, Number(b.dai) || 1));
         const soVai = b.soVai === 'auto' || b.soVai == null ? 'AI tự quyết định (1–4 nhân vật)' : String(Math.min(6, Math.max(1, Math.round(Number(b.soVai) || 1))));
+        const reasoning = aiMuc(b.reasoning);
         const opts = {
           mode, kieu, idea, script, selection, yeuCau, dai, soVai,
           theLoai: aiCat(b.theLoai, 80) || 'Anime',
@@ -640,11 +642,13 @@ export default {
         const onAbort = () => ac.abort();
         if (req.signal) { if (req.signal.aborted) ac.abort(); else req.signal.addEventListener('abort', onAbort, { once: true }); }
         let hetGio = false, hoatDong = Date.now(), dong = false;
-        const body = JSON.stringify({
+        const goi = {
           model,
           messages: [{ role: 'system', content: aiSystem(opts.ctx, kieu) }, { role: 'user', content: aiUser(opts) }],
           stream: true, temperature: 0.85, max_tokens: 16000,
-        });
+        };
+        if (reasoning) goi.reasoning_effort = reasoning;
+        const body = JSON.stringify(goi);
         // Trả SSE về trình duyệt ngay, tự gửi nhịp giữ kết nối mỗi 10 giây để model suy nghĩ lâu không bị cắt.
         const enc = new TextEncoder(), ts = new TransformStream(), wr = ts.writable.getWriter();
         const gui = async s => { if (dong) return; try { await wr.write(enc.encode(s)); } catch (e) {} };

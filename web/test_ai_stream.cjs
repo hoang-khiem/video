@@ -65,26 +65,46 @@ const mockFetch = (make) => { globalThis.__fetch = async () => make(); };
   let nhip = 0; await aiStream({}, t => { if (!t) nhip++; }, new AbortController().signal);
   assert.ok(nhip >= 2, 'comment giữ kết nối phải báo hoạt động');
 
-  // 7. Cài đặt API URL/token/model: có hộp Cài đặt riêng, gửi lên máy chủ và máy chủ ưu tiên giá trị trình duyệt gửi.
+  // 7. Tab AI riêng, cài đặt API URL/token/model, mức suy luận và kiểu phim anime nằm trong Cài đặt.
+  const aiHtml = html.match(/<section data-b=6 id=secAi>[\s\S]*?<\/section>/);
+  const cdHtml = html.match(/<dialog id=cdDlg[\s\S]*?<\/dialog>/);
+  assert.ok(aiHtml, 'thiếu tab AI riêng (section data-b=6 id=secAi)');
+  assert.ok(/id=aiReasoning/.test(aiHtml) && /Mức suy luận/.test(aiHtml), 'tab AI thiếu chọn mức suy luận');
+  assert.ok(/<button data-b=6/.test(html), 'thanh bước thiếu nút tab AI');
+  assert.ok(!/<dialog id=aiDlg/.test(html), 'modal AI cũ vẫn còn');
+  assert.ok(cdHtml && /id=aiTheLoai/.test(cdHtml) && /id=aiDai/.test(cdHtml) && /id=aiVai/.test(cdHtml) && /id=aiPhong/.test(cdHtml), 'kiểu phim anime chưa nằm trong hộp Cài đặt');
+  assert.ok(!/id=aiTheLoai/.test(aiHtml), 'kiểu phim anime vẫn còn trong tab AI');
   assert.ok(/id=cdDlg/.test(html) && /id=cdNut/.test(html) && /id=aiUrl/.test(html) && /id=aiToken/.test(html) && /id=aiModel/.test(html), 'thiếu hộp Cài đặt API URL/token/model');
   assert.ok(!/id=aiCd[\s>]/.test(html), 'bánh răng cũ vẫn còn trong modal AI');
+  assert.ok(/reasoning:\$\('aiReasoning'\)\.value/.test(html), 'chưa gửi mức suy luận lên máy chủ');
   assert.ok(/url:aiCd\.url,token:aiCd\.token,model:aiCd\.model/.test(html), 'chưa gửi URL/token/model lên máy chủ');
   const worker = fs.readFileSync(path.join(__dirname, 'src', 'worker.js'), 'utf8');
   const authSrc = worker.match(/const aiUrlHopLe[\s\S]*?const aiAuth = \(b, env\) => \{[\s\S]*?\n\};/);
-  assert.ok(authSrc, 'worker thiếu aiUrlHopLe/aiEndpoint/aiAuth');
+  assert.ok(authSrc, 'worker thiếu aiUrlHopLe/aiEndpoint/aiMuc/aiAuth');
   const wctx = { URL, MEOAI_BASE: 'https://api.meoai.top/v1', MEOAI_MODEL: 'deepseek/deepseek-v4.1-flash-1214' };
   vm.createContext(wctx);
-  vm.runInContext(authSrc[0] + '\n;globalThis.__aiAuth = aiAuth;globalThis.__aiUrlHopLe = aiUrlHopLe;globalThis.__aiEndpoint = aiEndpoint;', wctx);
+  vm.runInContext(authSrc[0] + '\n;globalThis.__aiAuth = aiAuth;globalThis.__aiUrlHopLe = aiUrlHopLe;globalThis.__aiEndpoint = aiEndpoint;globalThis.__aiMuc = aiMuc;', wctx);
   assert.deepEqual(wctx.__aiAuth({}, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'server', model: 'env-model', token: false, base: 'https://api.meoai.top/v1', url: '' });
   assert.deepEqual(wctx.__aiAuth({ url: ' https://example.com/v1 ', token: ' sk-abc\r\n', model: 'bad model!' }, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'sk-abc', model: 'badmodel', token: true, base: 'https://example.com/v1', url: 'https://example.com/v1' });
   assert.ok(wctx.__aiUrlHopLe('https://api.example.com/v1') && wctx.__aiUrlHopLe('http://localhost:8000/v1'));
   assert.ok(!wctx.__aiUrlHopLe('ftp://x/v1') && !wctx.__aiUrlHopLe('https://user:pass@x/v1') && !wctx.__aiUrlHopLe('khong-phai-url'));
   assert.strictEqual(wctx.__aiEndpoint('https://api.example.com/v1/'), 'https://api.example.com/v1/chat/completions');
   assert.strictEqual(wctx.__aiEndpoint('https://api.example.com/v1/chat/completions/'), 'https://api.example.com/v1/chat/completions');
+  assert.strictEqual(wctx.__aiMuc('high'), 'high');
+  assert.strictEqual(wctx.__aiMuc('ultra'), '');
+  assert.strictEqual(wctx.__aiMuc(null), '');
   assert.ok(worker.includes('fetch(aiEndpoint(base)'), 'worker chưa dùng URL API người dùng');
   assert.ok(worker.includes('aiUrlHopLe(urlNguoiDung)'), 'worker chưa chặn URL không hợp lệ');
+  assert.ok(worker.includes('if (reasoning) goi.reasoning_effort = reasoning;'), 'worker chưa gửi mức suy luận');
   assert.ok(worker.includes("authorization: 'Bearer ' + key"), 'worker chưa dùng token đã chọn');
   assert.ok(!worker.includes("'Bearer ' + env.MEOAI_API_KEY"), 'worker còn dùng khóa máy chủ trực tiếp');
 
-  console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng, nhịp giữ kết nối, cài đặt API URL/token/model');
+  // 8. Chat AI: gợi ý sửa nhanh, chat trực tiếp để sửa, stream tự giãn không khóa cuộn.
+  assert.ok(/id=aiGoiY/.test(aiHtml) && /data-ai-sua=/.test(aiHtml), 'tab AI thiếu nút gợi ý sửa nhanh');
+  assert.ok(/function aiGui\(\)/.test(html) && /chayAI\('revise',msg\)/.test(html), 'chưa chat trực tiếp để sửa kịch bản');
+  assert.ok(/aiBamDay/.test(html) && /if\(aiBamDay\)chat\.scrollTop=chat\.scrollHeight/.test(html), 'chưa giữ vị trí cuộn khi người dùng kéo lên');
+  assert.ok(/ta\.value=full;aiVua\(\)/.test(html) && !/ta\.scrollTop=ta\.scrollHeight/.test(html), 'stream còn tự cuộn textarea');
+  assert.ok(/aiVuaO\(\)/.test(html), 'chưa tự giãn ô nhập');
+
+  console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng, nhịp giữ kết nối, tab AI + cài đặt URL/token/model/suy luận/anime, chat sửa trực tiếp');
 })().catch(e => { console.error(e); process.exit(1); });
