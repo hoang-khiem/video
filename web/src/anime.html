@@ -311,7 +311,7 @@ dialog.aidlg.cddlg{width:min(500px,calc(100vw - 24px));height:fit-content;max-he
 html[data-theme=dark] .aidlg .aiset select{box-shadow:none}
 .aidlg .aiset select:hover{border-color:var(--vien2)}
 .aidlg .aiset select:focus{border-color:var(--xanh);box-shadow:0 0 0 3px var(--nhat);outline:none}
-.aidlg .aichat{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:var(--lab);scrollbar-width:thin;scrollbar-color:var(--vien2) transparent;overscroll-behavior:contain}
+.aidlg .aichat{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:var(--lab);scrollbar-width:thin;scrollbar-color:var(--vien2) transparent;overscroll-behavior:contain;overflow-anchor:none}
 .aidlg .aichat::-webkit-scrollbar,.aidlg #aiText::-webkit-scrollbar,.aidlg .aicomposer textarea::-webkit-scrollbar{width:10px;height:10px}
 .aidlg .aichat::-webkit-scrollbar-track,.aidlg #aiText::-webkit-scrollbar-track,.aidlg .aicomposer textarea::-webkit-scrollbar-track{background:transparent}
 .aidlg .aichat::-webkit-scrollbar-thumb,.aidlg #aiText::-webkit-scrollbar-thumb,.aidlg .aicomposer textarea::-webkit-scrollbar-thumb{background:var(--vien2);border:3px solid transparent;border-radius:999px;background-clip:content-box}
@@ -819,7 +819,7 @@ async function dsphim(){if(dsDang)return;dsDang=1;try{if(!window.dsUrl)await new
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai,c);d.append(q,c)}const cr=(i.doc_chua_ro||[]).filter(x=>!mt.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
  N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});chonPhim.delete(i.id);dsphim()}});d.append(h2);t.append(d);const ch=el('label','chonphim'),cb=el('input');cb.type='checkbox';cb.dataset.id=i.id;cb.checked=chonPhim.has(i.id);cb.onchange=()=>{if(cb.checked)chonPhim.add(i.id);else chonPhim.delete(i.id);capNhatChon()};ch.append(cb,'Chọn');r.append(ch,b,t);D.append(r)}}catch(e){daDs=0;$('ds').textContent=e.message}finally{dsDang=0}}
 // ---- AI viết kịch bản (stream SSE, dùng danh sách tài nguyên thật của phần mềm)
-let aiCtxCache=null,aiDang=false,aiAc=null,aiHuyNg=false,aiHetGio=false,aiHenKt=0,aiKiemCache='',aiBamDay=true,aiIdeaCuoi='';
+let aiCtxCache=null,aiDang=false,aiAc=null,aiHuyNg=false,aiHetGio=false,aiHenKt=0,aiKiemCache='',aiBamDay=true,aiCuonTruoc=0,aiChamY=0,aiIdeaCuoi='';
 function aiCtx(){
  if(aiCtxCache)return aiCtxCache;
  const canh=[],daCo=new Set();
@@ -837,7 +837,8 @@ function aiCtx(){
  return aiCtxCache={canh,vai,doVat,doHinh,hanhDong,netMat,khaiBao};
 }
 const aiSach=s=>{s=String(s||'').replace(/\r\n?/g,'\n').replace(/^[\s\S]*?```[^\n]*\n/,'').replace(/```[^\n]*/g,'').replace(/[`*]/g,'');const m=s.match(/(?:^|\n)[ \t]*(?:[-•]\s*)?TÊN\s*[:：]/i);if(m)s=s.slice(m.index+(m[0].startsWith('\n')?1:0));return s.replace(/[ \t]+$/gm,'').trim()};
-function aiVua(){const ta=$('aiText');if(!ta)return;ta.style.height='auto';ta.style.height=Math.max(48,ta.scrollHeight)+'px'}
+function aiVua(reset){const ta=$('aiText');if(!ta)return;if(reset)ta.style.height='auto';const h=Math.max(48,ta.scrollHeight);if(reset||Math.abs((parseFloat(ta.style.height)||0)-h)>0.5)ta.style.height=h+'px'}
+function aiCuonDay(){if(!aiBamDay)return;const c=$('aiChat');if(!c)return;c.scrollTop=c.scrollHeight;aiCuonTruoc=c.scrollTop}
 function aiVuaO(){const y=$('aiYtuong');y.style.height='auto';y.style.height=Math.max(44,Math.min(132,y.scrollHeight))+'px'}
 function aiCapNhat(){const co=!$('aiKq').hidden&&!!$('aiText').value.trim(),y=$('aiYtuong'),n=$('aiTao');y.placeholder=co?'Nhắn AI muốn sửa gì...':'Nhập ý tưởng câu chuyện...';n.title=co?'Gửi yêu cầu sửa (Enter)':'Gửi ý tưởng (Enter)';n.setAttribute('aria-label',co?'Gửi yêu cầu sửa':'Gửi ý tưởng')}
 async function aiStream(payload,onDelta,signal){
@@ -963,27 +964,26 @@ async function chayAI(mode,yeuCauMoi,ideaMoi){
  const ac=new AbortController();aiAc=ac;
  ta.value='';$('aiKq').hidden=false;$('aiBao').replaceChildren();$('aiStat').replaceChildren();
  $('aiLoi').hidden=true;$('aiLoi').textContent='';$('aiDangChu').textContent='AI đang kết nối…';
- aiVua();aiBamDay=true;
- const chat=$('aiChat');chat.scrollTop=chat.scrollHeight;
- let full='',henVe=0,lanVe=0,idle=0,coChu=false;
+ aiVua(true);aiBamDay=true;aiCuonDay();
+ let full='',henVe=0,idle=0,coChu=false;
  const datIdle=()=>{clearTimeout(idle);idle=setTimeout(()=>{aiHetGio=true;try{ac.abort()}catch{}},75000)};
  datIdle();
  try{
-  const veNgay=()=>{henVe=0;lanVe=performance.now();ta.value=full;aiVua();if(aiBamDay)chat.scrollTop=chat.scrollHeight};
+  const veNgay=()=>{henVe=0;ta.value=full;aiVua();aiCuonDay()};
   await aiStream(payload,t=>{
    if(t){full+=t;coChu=true}
    datIdle();
    $('aiDangChu').textContent=coChu?'AI đang viết kịch bản…':'AI đang suy nghĩ…';
-   if(!henVe)henVe=setTimeout(veNgay,Math.max(0,45-(performance.now()-lanVe)));
+   if(!henVe)henVe=requestAnimationFrame(veNgay);
   },ac.signal);
-  if(henVe){clearTimeout(henVe);henVe=0}
+  if(henVe){cancelAnimationFrame(henVe);henVe=0}
   full=aiSach(full);
   if(!full.trim())throw Error('AI không trả về nội dung, thử lại.');
-  ta.value=full;ta.scrollTop=0;aiVua();if(aiBamDay)chat.scrollTop=chat.scrollHeight;
+  ta.value=full;ta.scrollTop=0;aiVua(true);aiCuonDay();
   noi(mode==='new'?'AI đã viết xong kịch bản.':mode==='continue'?'AI đã viết tiếp kịch bản.':'AI đã sửa kịch bản.');
  }catch(e){
-  if(henVe){clearTimeout(henVe);henVe=0}
-  full=aiSach(full);ta.value=full||cu;ta.scrollTop=0;aiVua();
+  if(henVe){cancelAnimationFrame(henVe);henVe=0}
+  full=aiSach(full);ta.value=full||cu;ta.scrollTop=0;aiVua(true);
   let loi='';
   if(aiHuyNg)loi='Đã dừng.';
   else if(aiHetGio)loi='AI phản hồi quá lâu, đã dừng. Bạn có thể bấm Tiếp tục viết.';
@@ -992,8 +992,8 @@ async function chayAI(mode,yeuCauMoi,ideaMoi){
  }finally{
   clearTimeout(idle);
   aiAc=null;aiKhoa(false);
-  if(ta.value.trim()){$('aiKq').hidden=false;aiVua();aiCheck(ta.value);if(aiBamDay)chat.scrollTop=chat.scrollHeight}
-  else{$('aiKq').hidden=true;ta.value=cu;aiVua();$('aiEmpty').hidden=false;$('aiUserMsg').hidden=true}
+  if(ta.value.trim()){$('aiKq').hidden=false;aiVua(true);aiCheck(ta.value);aiCuonDay()}
+  else{$('aiKq').hidden=true;ta.value=cu;aiVua(true);$('aiEmpty').hidden=false;$('aiUserMsg').hidden=true}
   aiCapNhat();
  }
 }
@@ -1010,8 +1010,8 @@ function aiMo(){
  $('aiKq').hidden=!co;
  $('aiEmpty').hidden=!!co||!$('aiUserMsg').hidden;
  if(!co&&!$('aiUserMsg').hidden)$('aiEmpty').hidden=true;
- if(co)aiVua();
- if(aiDang)$('aiChat').scrollTop=$('aiChat').scrollHeight;
+ if(co)aiVua(true);
+ if(aiDang)aiCuonDay();
  aiCapNhat();
  setTimeout(()=>{
   if(!aiDang){$('aiYtuong').focus({preventScroll:true});if(co)aiCheck($('aiText').value)}
@@ -1036,15 +1036,21 @@ $('aiYtuong').addEventListener('input',aiVuaO);
 $('aiQuayLai').onclick=()=>{$('aiKq').hidden=true;$('aiBao').replaceChildren();$('aiStat').replaceChildren();$('aiUserMsg').hidden=true;$('aiEmpty').hidden=false;aiCapNhat();$('aiYtuong').focus()};
 document.querySelectorAll('[data-ai-goi]').forEach(b=>b.onclick=()=>{$('aiYtuong').value=b.dataset.aiGoi;aiVuaO();$('aiYtuong').focus()});
 document.querySelectorAll('[data-ai-sua]').forEach(b=>b.onclick=()=>{$('aiYtuong').value=b.dataset.aiSua;aiVuaO();$('aiYtuong').focus()});
-const aiChatEl=$('aiChat');let aiCuonTruoc=0;
+const aiChatEl=$('aiChat');
 aiChatEl.addEventListener('scroll',()=>{
  const t=aiChatEl.scrollTop;
- if(aiDang){if(t<aiCuonTruoc-2)aiBamDay=false;else if(aiChatEl.scrollHeight-t-aiChatEl.clientHeight<48)aiBamDay=true}
+ if(aiDang){
+  if(t<aiCuonTruoc-1)aiBamDay=false;
+  else if(t>aiCuonTruoc+1&&aiChatEl.scrollHeight-t-aiChatEl.clientHeight<24)aiBamDay=true;
+ }
  aiCuonTruoc=t;
 },{passive:true});
 aiChatEl.addEventListener('wheel',e=>{if(aiDang&&e.deltaY<0)aiBamDay=false},{passive:true});
+aiChatEl.addEventListener('touchstart',e=>{if(e.touches[0])aiChamY=e.touches[0].clientY},{passive:true});
+aiChatEl.addEventListener('touchmove',e=>{if(aiDang&&e.touches[0]&&e.touches[0].clientY>aiChamY+1){aiBamDay=false;aiChamY=e.touches[0].clientY}},{passive:true});
+aiChatEl.addEventListener('mousedown',e=>{const c=aiChatEl;if(aiDang&&e.clientX-c.getBoundingClientRect().left>=c.clientWidth)aiBamDay=false});
 aiCapNhat();aiVuaO();
-$('aiText').oninput=()=>{aiVua();if(aiDang)return;clearTimeout(aiHenKt);aiHenKt=setTimeout(()=>aiCheck($('aiText').value),400)};
+$('aiText').oninput=()=>{aiVua(true);if(aiDang)return;clearTimeout(aiHenKt);aiHenKt=setTimeout(()=>aiCheck($('aiText').value),400)};
 $('aiDung').onclick=()=>{
  if(aiDang)return;
  const s=$('aiText').value.trim();if(!s)return noi('Chưa có kịch bản để dùng.');

@@ -102,7 +102,10 @@ const mockFetch = (make) => { globalThis.__fetch = async () => make(); };
   // 8. Chat AI: gợi ý sửa nhanh, chat trực tiếp để sửa, stream tự giãn không khóa cuộn.
   assert.ok(/id=aiGoiY/.test(aiHtml) && /data-ai-sua=/.test(aiHtml), 'tab AI thiếu nút gợi ý sửa nhanh');
   assert.ok(/function aiGui\(\)/.test(html) && /chayAI\('revise',msg\)/.test(html), 'chưa chat trực tiếp để sửa kịch bản');
-  assert.ok(/aiBamDay/.test(html) && /if\(aiBamDay\)chat\.scrollTop=chat\.scrollHeight/.test(html), 'chưa giữ vị trí cuộn khi người dùng kéo lên');
+  assert.ok(/aiBamDay/.test(html) && /function aiCuonDay\(\)/.test(html) && /overflow-anchor:none/.test(html), 'chưa giữ vị trí cuộn khi người dùng kéo lên');
+  assert.ok(/addEventListener\('touchmove'/.test(html) && /addEventListener\('wheel'/.test(html), 'thiếu nhận diện cuộn tay/chuột để ngừng bám đáy');
+  assert.ok(/requestAnimationFrame\(veNgay\)/.test(html) && !/setTimeout\(veNgay/.test(html), 'stream chưa dùng khung hình mượt');
+  assert.ok(/function aiVua\(reset\)/.test(html) && !/ta\.style\.height='auto';ta\.style\.height=/.test(html), 'stream còn reset chiều cao gây giật');
   assert.ok(/ta\.value=full;aiVua\(\)/.test(html) && !/ta\.scrollTop=ta\.scrollHeight/.test(html), 'stream còn tự cuộn textarea');
   assert.ok(/aiVuaO\(\)/.test(html), 'chưa tự giãn ô nhập');
 
