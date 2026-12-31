@@ -4,6 +4,7 @@ import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
 import KT_PAGE from './kich_tinh.html';
 import AM_PAGE from './anime.html';
+import AI_PAGE from './ai.html';
 import AM_KHO from './anime_kho.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
@@ -523,6 +524,9 @@ export default {
     }
     if (p === '/anime' || p === '/anime/') {
       return trang(AM_PAGE);
+    }
+    if (p === '/ai' || p === '/ai/') {
+      return new Response(AI_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     }
     if (p === '/anime/kho' || p === '/anime/kho/') {
       return trang(AM_KHO);

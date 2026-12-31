@@ -282,6 +282,7 @@ html[data-theme=dark] dialog.aidlg::backdrop{background:rgba(2,6,23,.68)}
 .aidlg .aidong:hover{background:var(--lab);border-color:var(--vien);color:var(--chu)}
 .aidlg .aidong .ic{width:16px;height:16px}
 .aidlg .aiTuyChinh{flex:none;min-height:32px;padding:5px 11px;font-size:11.5px;border-radius:9px;background:var(--the);color:var(--phu);box-shadow:none}
+.aidlg a.aiTuyChinh{display:inline-flex;align-items:center;text-decoration:none}
 .aidlg .aiTuyChinh:hover{background:var(--lab);border-color:var(--vien2);color:var(--chu)}
 dialog.aidlg.cddlg{width:min(500px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 24px)}
 .aidlg .aicd{flex:none;padding:12px 20px;border-bottom:1px solid var(--vien);background:var(--lab)}
@@ -506,7 +507,7 @@ KẾT: câu chốt"></textarea><div id=tuve hidden></div><ul id=bao></ul><button
 <div class=navrow><button class=nut data-go=2><svg class=ic viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại</button><button class=nut data-go=4>Phim của bạn<svg class=ic viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></section>
 </div>
 <section data-b=6 id=secAi><div class="aidlg aiShell">
-<div class=aihead><span class=aihead-ic><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/><path d="M19 3v4M17 5h4M5 16v4M3 18h4"/></svg></span><div class=aititle><h2 id=aiTd>AI viết kịch bản</h2><p>Trò chuyện để viết kịch bản</p></div><button type=button id=aiTuyChinh class=aiTuyChinh title="Cài đặt API và kiểu phim anime">Tùy chỉnh</button></div>
+<div class=aihead><span class=aihead-ic><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/><path d="M19 3v4M17 5h4M5 16v4M3 18h4"/></svg></span><div class=aititle><h2 id=aiTd>AI viết kịch bản</h2><p>Trò chuyện để viết kịch bản</p></div><a href="/ai" class=aiTuyChinh title="Mở trang chat AI riêng có ngữ cảnh và check lỗi">Trang riêng</a><button type=button id=aiTuyChinh class=aiTuyChinh title="Cài đặt API và kiểu phim anime">Tùy chỉnh</button></div>
 <div id=aiChat class=aichat aria-live=polite>
 <div id=aiEmpty class=aiempty>
 <div class=aiempty-ic><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/></svg></div>
