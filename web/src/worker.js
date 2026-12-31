@@ -482,6 +482,23 @@ async function amTaoMot(env, d) {
   if (!r.ok) return { error: 'GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), status: 502 };
   return { id };
 }
+// hủy các lượt dựng anime đang chờ/chạy trên GitHub Actions
+async function huyLoatAm(env, ids) {
+  const ds = [...new Set((Array.isArray(ids) ? ids : []).map(x => String(x).replace(/[^a-z0-9]/g, '')).filter(Boolean))].slice(0, 50);
+  if (!ds.length) return { ok: true, huy: [], loi: [] };
+  const runs = await ghJson(env, `/actions/workflows/${AM_WF}/runs?per_page=100`);
+  if (!runs) return { ok: false, huy: [], loi: ds };
+  const list = runs.workflow_runs || [], huy = [], loi = [];
+  await Promise.all(ds.map(async id => {
+    const run = list.find(r => (r.display_title || '') === `am ${id}`);
+    if (!run || run.status === 'completed') return;
+    try {
+      const r = await gh(env, `/actions/runs/${run.id}/cancel`, { method: 'POST' });
+      if (r.ok || r.status === 409) huy.push(id); else loi.push(id);
+    } catch (e) { loi.push(id); }
+  }));
+  return { ok: true, huy, loi };
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -549,6 +566,11 @@ export default {
         if (!items.length) return err('Danh sách kịch bản trống.');
         const kq = await Promise.all(items.map(x => amTaoMot(env, x)));
         return json({ ok: true, ds: kq.map(x => x.id ? { id: x.id } : { error: x.error }) });
+      }
+      // dừng tạo cả loạt: hủy các lượt dựng đang chờ/chạy trên GitHub
+      if (p === '/api/am/dung' && req.method === 'POST') {
+        const d = await req.json().catch(() => ({}));
+        return json(await huyLoatAm(env, d.ids || (d.id ? [d.id] : [])));
       }
       // vẽ thử trên máy chủ, cho máy tính yếu
       if (p === '/api/am/xemthu' && req.method === 'POST') {

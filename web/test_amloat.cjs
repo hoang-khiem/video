@@ -40,7 +40,8 @@ assert.ok(worker.includes('Promise.all(items.map'), 'worker chưa gửi cả lo�
 let db = [0, 1, 2].map(i => ({ k: 'k' + i, ten: 'P' + i, script: 'TÊN: P' + i + '\nKỂ: câu đủ dài ' + i, st: 'moi' }));
 const calls = [];
 const ctx = {
-  loatChay: 0, docLoat: () => db.map(x => ({ ...x })), luuLoat: ds => { db = ds.map(x => ({ ...x })); },
+  loatChay: 0, loatPhien: 0, loatThuc: null, loatKetThuc: s => s === 'xong' || s === 'loi' || s === 'dung',
+  docLoat: () => db.map(x => ({ ...x })), luuLoat: ds => { db = ds.map(x => ({ ...x })); },
   suaLoat: (k, f) => { const x = db.find(y => y.k === k); if (x) f(x); },
   veLoat: () => {}, dsphim: () => {}, noi: () => {}, nghiLoat: () => Promise.resolve(),
   api: async (p, b) => {
@@ -70,5 +71,62 @@ vm.runInContext(loatSrc + '\n;globalThis.__chayLoat = chayLoat;', ctx);
   assert.ok(kq.id && sent.length === 1 && sent[0].inputs.job_id === kq.id, 'không gửi được lệnh dựng lên GitHub');
   const ngan = await ctx2.__amTaoMot({}, { script: 'ngắn' });
   assert.ok(/quá ngắn/.test(ngan.error), 'phải từ chối kịch bản quá ngắn');
-  console.log('OK: tachLoat, gui loat mot luot va cu phap script anime.html');
+  // Dừng tạo: đánh dấu các phim đang chờ/dựng là dừng, giữ phim đã xong, báo máy chủ hủy run.
+  assert.ok(worker.includes("p === '/api/am/dung'"), 'worker thiếu /api/am/dung');
+  const hs = worker.match(/async function huyLoatAm\(env, ids\) \{[\s\S]*?\n\}/);
+  assert.ok(hs, 'worker thiếu huyLoatAm');
+  const cancels = [];
+  const hctx = {
+    AM_WF: 'anime.yml',
+    ghJson: async () => ({ workflow_runs: [
+      { id: 1, display_title: 'am ida', status: 'in_progress' },
+      { id: 2, display_title: 'am idb', status: 'completed' },
+      { id: 3, display_title: 'am idc', status: 'queued' },
+    ] }),
+    gh: async (env, p) => { cancels.push(p); return { ok: true, status: 202 }; },
+  };
+  vm.createContext(hctx);
+  vm.runInContext(hs[0] + '\n;globalThis.__huyLoatAm = huyLoatAm;', hctx);
+  const hkq = await hctx.__huyLoatAm({}, ['ida', 'idb', 'idc', 'ida']);
+  assert.deepEqual(cancels, ['/actions/runs/1/cancel', '/actions/runs/3/cancel'], 'chỉ hủy run đang chờ/chạy');
+  assert.deepEqual(hkq.huy.sort(), ['ida', 'idc']);
+  assert.ok(/id=amloatDung/.test(html) && /async function dungLoat/.test(html), 'thiếu nút dừng tạo trong tab tạo loạt');
+  const stopSrc = html.slice(html.indexOf('let loatPhien=0'), html.indexOf("$('amloat').oninput"))
+    + html.slice(html.indexOf('const nghiLoat='), html.indexOf("$('amtaoLoat')"));
+  let pendingSend = null;
+  const stopCalls = [];
+  const stopDb = [
+    { k: 'a', ten: 'Đã xong', id: 'ida', st: 'xong' },
+    { k: 'b', ten: 'Đang dựng', id: 'idb', st: 'dang', tien: 40 },
+    { k: 'c', ten: 'Chưa gửi', st: 'moi', script: 'TÊN: C\nKỂ: câu đủ dài để dựng phim.' },
+  ];
+  const sctx = {
+    loatChay: 0, loatKetThuc: s => s === 'xong' || s === 'loi' || s === 'dung',
+    docLoat: () => stopDb.map(x => ({ ...x })), luuLoat: ds => { stopDb.length = 0; stopDb.push(...ds.map(x => ({ ...x }))); },
+    suaLoat: (k, f) => { const x = stopDb.find(y => y.k === k); if (x) f(x); },
+    veLoat: () => {}, dsphim: () => {}, noi: () => {}, confirm: () => true, $: () => ({}),
+    api: async (p, b) => {
+      stopCalls.push([p, b]);
+      if (p === '/api/am/loat') return pendingSend;
+      if (p === '/api/am/dung') return { ok: true, huy: b.ids, loi: [] };
+      return { state: 'xong' };
+    },
+  };
+  vm.createContext(sctx);
+  vm.runInContext(stopSrc + '\n;globalThis.__chayLoat = chayLoat; globalThis.__dungLoat = dungLoat;', sctx);
+  // Dừng khi đang gửi loạt: run vừa được cấp id vẫn phải bị hủy.
+  let traLoat;
+  pendingSend = new Promise(r => { traLoat = r; });
+  const chay = sctx.__chayLoat();
+  await new Promise(r => setImmediate(r));
+  await sctx.__dungLoat();
+  traLoat({ ok: true, ds: [{ id: 'idc' }] });
+  await chay;
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(stopDb.map(x => x.st), ['xong', 'dung', 'dung'], 'phải giữ phim xong và dừng các phim còn lại');
+  assert.ok(!stopDb.some(x => x.script || x.tien), 'phải xóa kịch bản/tiến trình của phim đã dừng');
+  const huy = stopCalls.filter(c => c[0] === '/api/am/dung').flatMap(c => (c[1].ids || []));
+  assert.ok(huy.includes('idb') && huy.includes('idc'), 'phải báo máy chủ hủy cả run đã có id lẫn run vừa gửi xong');
+  assert.ok(!stopCalls.some(c => c[0].startsWith('/api/am/trangthai/')), 'không được tiếp tục hỏi trạng thái sau khi dừng');
+  console.log('OK: tachLoat, gui loat mot luot, dung loat va cu phap script anime.html');
 })().catch(e => { console.error(e); process.exit(1); });

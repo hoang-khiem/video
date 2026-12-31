@@ -625,21 +625,23 @@ function tachLoat(s){ // tách nhiều kịch bản: theo dòng ===== hoặc m�
 }
 const docLoat=()=>{try{const x=JSON.parse(nho('amloat')||'[]');return Array.isArray(x)?x:[]}catch{return[]}},luuLoat=ds=>nho('amloat',ds.length?JSON.stringify(ds):null);
 const suaLoat=(k,f)=>{const ds=docLoat(),x=ds.find(y=>y.k===k);if(!x)return null;f(x);luuLoat(ds);return ds};
-let loatRong='';
+let loatRong='';const loatKetThuc=s=>s==='xong'||s==='loi'||s==='dung';
 function capNhatCdLoat(){const loai={ke:'Một người kể',duhoc:'Nhiều vai nói chuyện',cotich:'Truyện cổ tích'}[che]||'Một người kể',g=$('giongke').value||'Giọng máy tự chọn',n=$('nhac').selectedOptions[0]?$('nhac').selectedOptions[0].textContent:'Theo kịch bản';$('amloatCd').textContent=`${loai} · ${g} · Nhạc ${n.toLowerCase()}`}
 function xemLoat(){const v=$('amloat').value.trim(),D=$('amloatTt');if(!v){D.replaceChildren();return}const ds=tachLoat(v);if(!ds.length){D.replaceChildren(el('span','loi','Chưa đọc được kịch bản nào. Mỗi bài cần ít nhất 20 ký tự.'));return}D.replaceChildren(el('b','',`${ds.length} kịch bản`),document.createTextNode(' · '+ds.map(x=>x.ten).join(', ')))}
-function veLoat(ds){const D=$('amloatDs'),Dem=$('amloatDem'),Prog=$('amloatProg'),Bar=$('amloatBar'),Mota=$('amloatMota');if(!loatRong)loatRong=D.innerHTML;D.replaceChildren();
- if(!ds.length){Dem.hidden=Prog.hidden=true;D.innerHTML=loatRong;$('amloatTt').replaceChildren();return}
- const xong=ds.filter(x=>x.st==='xong').length,loi=ds.filter(x=>x.st==='loi').length,het=xong+loi===ds.length;
- Dem.hidden=false;Dem.textContent=`${xong}/${ds.length} xong${loi?` · ${loi} lỗi`:''}`;
- Prog.hidden=false;const pct=Math.round((xong+loi)/ds.length*100);Bar.style.width=pct+'%';
- Bar.parentElement.classList.toggle('xong',het&&!loi);Bar.parentElement.classList.toggle('loi',het&&!!loi);
- Mota.textContent=het?(loi?`Đã xử lý xong cả loạt, ${loi} video bị lỗi.`:'Đã xong cả loạt phim.'):`Đang dựng cả loạt · ${xong}/${ds.length} video xong${loi?`, ${loi} lỗi`:''}`;
+function veLoat(ds){const D=$('amloatDs'),Dem=$('amloatDem'),Prog=$('amloatProg'),Bar=$('amloatBar'),Mota=$('amloatMota'),Nut=$('amloatDung');if(!loatRong)loatRong=D.innerHTML;D.replaceChildren();
+ if(!ds.length){Dem.hidden=Prog.hidden=Nut.hidden=true;D.innerHTML=loatRong;$('amloatTt').replaceChildren();return}
+ const xong=ds.filter(x=>x.st==='xong').length,loi=ds.filter(x=>x.st==='loi').length,dung=ds.filter(x=>x.st==='dung').length,het=xong+loi+dung===ds.length;
+ Dem.hidden=false;Dem.textContent=`${xong}/${ds.length} xong${loi?` · ${loi} lỗi`:''}${dung?` · ${dung} dừng`:''}`;
+ Prog.hidden=false;const pct=Math.round((xong+loi+dung)/ds.length*100);Bar.style.width=pct+'%';
+ Bar.parentElement.classList.toggle('xong',het&&!loi&&!dung);Bar.parentElement.classList.toggle('loi',het&&!!loi);Bar.parentElement.classList.toggle('dung',het&&!loi&&!!dung);
+ Mota.textContent=het?(dung?`Đã dừng cả loạt · ${xong}/${ds.length} video xong${loi?`, ${loi} lỗi`:''}.`:loi?`Đã xử lý xong cả loạt, ${loi} video bị lỗi.`:'Đã xong cả loạt phim.'):`Đang dựng cả loạt · ${xong}/${ds.length} video xong${loi?`, ${loi} lỗi`:''}${dung?`, ${dung} đã dừng`:''}`;
+ Nut.hidden=het||!ds.some(x=>!loatKetThuc(x.st||'moi'));
  for(const x of ds){
   const st=x.st||'moi',r=el('div','loatItem '+st),b=el('div'),ten=el('b','loatTen',x.ten||'Video chưa đặt tên'),s=el('small','loatSt');
   b.append(ten,s);
   if(st==='xong'){s.textContent='Đã xong';const h=el('div','loatAct2'),a=el('a','nut','Xem phim'),t=el('a','nut','Lưu vào máy');a.href='/am/v/'+x.id;a.target='_blank';a.rel='noopener';t.href='/am/v/'+x.id+'/tai';h.append(a,t);b.append(h)}
   else if(st==='loi'){s.textContent='Lỗi: '+(x.err||'máy dựng báo lỗi')}
+  else if(st==='dung')s.textContent='Đã dừng';
   else if(st==='cho')s.textContent='Đang chờ máy dựng…';
   else if(st==='dang'){const p=[x.viec||'Đang dựng phim…'];if(x.tien)p.push(x.tien+'%');if(x.con!=null)p.push('còn khoảng '+tg(x.con));s.textContent=p.join(' · ')}
   else s.textContent='Chờ tới lượt';
@@ -647,34 +649,54 @@ function veLoat(ds){const D=$('amloatDs'),Dem=$('amloatDem'),Prog=$('amloatProg'
  }
  if(het){const h=el('div','loatAn'),x=el('button','nho','Ẩn danh sách này');x.type='button';x.onclick=()=>{luuLoat([]);veLoat([])};h.append(x);D.append(h)}
 }
+let loatPhien=0,loatThuc=null;
+async function dungLoat(){
+ const truoc=docLoat(),active=truoc.filter(x=>!loatKetThuc(x.st||'moi'));
+ if(!active.length)return;
+ if(!confirm('Dừng tạo cả loạt? Các phim đang dựng sẽ bị hủy, phim đã xong vẫn giữ.'))return;
+ loatPhien++;loatChay=0;if(loatThuc)loatThuc();
+ const ids=[...new Set(active.map(x=>x.id).filter(Boolean))];
+ const sau=truoc.map(x=>{if(loatKetThuc(x.st||'moi'))return x;const y={...x,st:'dung'};delete y.script;delete y.tien;delete y.con;delete y.viec;delete y.err;return y});
+ luuLoat(sau);veLoat(sau);noi('Đã dừng tạo cả loạt.');
+ if(ids.length)try{const kq=await api('/api/am/dung',{ids});if(kq&&kq.loi&&kq.loi.length)noi(`Đã dừng trên trang, nhưng GitHub chưa hủy được ${kq.loi.length} phim đang dựng.`)}catch(e){noi('Đã dừng trên trang, nhưng chưa báo được máy chủ hủy phim đang dựng.')}
+}
 $('amloat').oninput=()=>{clearTimeout($('amloat').h);$('amloat').h=setTimeout(xemLoat,400)};
-$('amloatDoi').onclick=()=>sang(3);
-const nghiLoat=ms=>new Promise(r=>setTimeout(r,ms));let loatChay=0;
-async function chayLoat(){if(loatChay)return;loatChay=1;try{
+$('amloatDoi').onclick=()=>sang(3);$('amloatDung').onclick=dungLoat;
+const nghiLoat=ms=>new Promise(r=>{const t=setTimeout(()=>{loatThuc=null;r()},ms);loatThuc=()=>{clearTimeout(t);loatThuc=null;r()}});let loatChay=0;
+async function chayLoat(){if(loatChay)return;const phien=++loatPhien,cu=()=>loatPhien!==phien;loatChay=phien;try{
  for(;;){
+  if(cu())return;
   let ds=docLoat();if(!ds.length)break;
   const moi=ds.filter(x=>x.st==='moi'&&x.script);
   if(moi.length){ // gửi cả loạt lên GitHub một lượt: đóng trang thì Actions vẫn dựng tiếp các phim sau
-   try{
-    const kq=await api('/api/am/loat',{items:moi.map(x=>({script:x.script,che:x.che||'ke',nhac:x.nhac||'',giong_ke:x.giong_ke||''}))});
-    const r=kq.ds||[];ds=docLoat();moi.forEach((x,i)=>{const y=ds.find(z=>z.k===x.k)||x,q=r[i]||{};if(q.id){y.id=q.id;y.st='cho'}else{y.st='loi';y.err=String(q.error||'Máy dựng không nhận lệnh.').slice(0,180)}delete y.script});
-   }catch(e){ds=docLoat();for(const x of moi){const y=ds.find(z=>z.k===x.k);if(y){y.st='loi';y.err=String(e.message||e).slice(0,180);delete y.script}}}
+   let kq=null,loiGui='';
+   try{kq=await api('/api/am/loat',{items:moi.map(x=>({script:x.script,che:x.che||'ke',nhac:x.nhac||'',giong_ke:x.giong_ke||''}))})}catch(e){loiGui=String(e.message||e).slice(0,180)}
+   if(cu()){const ids=(kq&&kq.ds||[]).map(x=>x&&x.id).filter(Boolean);if(ids.length)api('/api/am/dung',{ids}).catch(()=>{});return}
+   ds=docLoat();
+   if(kq){const r=kq.ds||[];moi.forEach((x,i)=>{const y=ds.find(z=>z.k===x.k)||x;if(y.st==='dung')return;const q=r[i]||{};if(q.id){y.id=q.id;y.st='cho'}else{y.st='loi';y.err=String(q.error||'Máy dựng không nhận lệnh.').slice(0,180)}delete y.script})}
+   else for(const x of moi){const y=ds.find(z=>z.k===x.k);if(y&&y.st==='moi'){y.st='loi';y.err=loiGui;delete y.script}}
    luuLoat(ds);veLoat(ds);
   }
-  const active=ds.filter(x=>x.id&&x.st!=='xong'&&x.st!=='loi');
+  const active=ds.filter(x=>x.id&&!loatKetThuc(x.st||'moi'));
   if(!active.length)break;
   let coXong=0;
-  for(const x of active){try{const d=await api('/api/am/trangthai/'+x.id);if(d.state==='xong'&&x.st!=='xong')coXong=1;suaLoat(x.k,y=>{if(y.st==='xong'||y.st==='loi')return;y.st=d.state==='xong'?'xong':d.state==='loi'?'loi':d.state==='dang'?'dang':'cho';y.tien=d.state==='dang'&&d.tien?d.tien:0;y.con=d.state==='dang'&&d.con_lai!=null?d.con_lai:null;y.viec=d.state==='dang'&&d.viec?d.viec:'';if(d.state==='loi')y.err=d.error||'Máy dựng báo lỗi'})}catch(e){/* mạng chập chờn, thử lại sau */}}
+  for(const x of active){
+   if(cu())return;
+   try{const d=await api('/api/am/trangthai/'+x.id);if(cu())return;if(d.state==='xong'&&x.st!=='xong')coXong=1;suaLoat(x.k,y=>{if(loatKetThuc(y.st||''))return;y.st=d.state==='xong'?'xong':d.state==='loi'?'loi':d.state==='dang'?'dang':'cho';y.tien=d.state==='dang'&&d.tien?d.tien:0;y.con=d.state==='dang'&&d.con_lai!=null?d.con_lai:null;y.viec=d.state==='dang'&&d.viec?d.viec:'';if(d.state==='loi')y.err=d.error||'Máy dựng báo lỗi'})}catch(e){/* mạng chập chờn, thử lại sau */}
+  }
+  if(cu())return;
   const sau=docLoat();veLoat(sau);if(coXong)dsphim();
-  if(sau.some(x=>x.id&&x.st!=='xong'&&x.st!=='loi'))await nghiLoat(9000)
+  if(!sau.some(x=>x.id&&!loatKetThuc(x.st||'moi')))break;
+  await nghiLoat(9000);if(cu())return;
  }
+ if(cu())return;
  const cuoi=docLoat();if(cuoi.length&&cuoi.every(x=>x.st==='xong'||x.st==='loi'))noi(cuoi.every(x=>x.st==='xong')?'Đã xong cả loạt phim.':'Đã chạy xong cả loạt, có phim bị lỗi.');
-}finally{loatChay=0}}
+}finally{if(loatChay===phien){loatChay=0;loatThuc=null}}}
 $('amtaoLoat').onclick=async()=>{
  const n=$('amtaoLoat'),ds=tachLoat($('amloat').value);if(!ds.length){xemLoat();return}
  if(n.dataset.ok!=='1'){n.dataset.ok='1';n.textContent=`Bấm lần nữa để tạo ${ds.length} video`;clearTimeout(n.hen);n.hen=setTimeout(()=>{n.dataset.ok='';n.textContent='Tạo tất cả'},10000);return}
  clearTimeout(n.hen);n.dataset.ok='';n.disabled=true;
- const cu=docLoat().filter(x=>x.st!=='xong'&&x.st!=='loi'),moi=ds.map(x=>({k:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ten:x.ten,script:x.t,che,nhac:$('nhac').value,giong_ke:$('giongke').value,st:'moi'}));
+ const cu=docLoat().filter(x=>!loatKetThuc(x.st||'')),moi=ds.map(x=>({k:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ten:x.ten,script:x.t,che,nhac:$('nhac').value,giong_ke:$('giongke').value,st:'moi'}));
  luuLoat(cu.concat(moi));if(!docLoat().length){n.disabled=false;noi('Trình duyệt không cho lưu dữ liệu, hãy tắt chế độ riêng tư rồi thử lại.');return}
  n.disabled=false;$('amloat').value='';xemLoat();veLoat(docLoat());chayLoat();
 };
