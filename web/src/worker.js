@@ -471,6 +471,17 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
 }
 
 const trang = h => new Response(h.replace(/<style[^>]*>/i, m => MAN_HINH + m).replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + '</body></html>'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+// gửi một kịch bản anime cho GitHub Actions; lỗi trả về { error, status } thay vì ném
+async function amTaoMot(env, d) {
+  const script = String(d && d.script || '');
+  if (script.trim().length < 20) return { error: 'Kịch bản quá ngắn.', status: 400 };
+  if (script.length > 40000 || script.split(/^VẼ (?:ĐỒ|CẢNH|NGƯỜI)/m)[0].length > 16000) return { error: 'Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.', status: 400 };
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
+  const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+  if (!r.ok) return { error: 'GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), status: 502 };
+  return { id };
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -528,14 +539,16 @@ export default {
         return new Response(r.body, { headers: { 'content-type': (am[1] ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=300' } });
       }
       if (p === '/api/am/tao' && req.method === 'POST') {
-        const d = await req.json(), script = String(d.script || '');
-        if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
-        if (script.length > 40000 || script.split(/^VẼ (?:ĐỒ|CẢNH|NGƯỜI)/m)[0].length > 16000) return err('Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.');
-        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
-        const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
-        if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        return json({ ok: true, id });
+        const kq = await amTaoMot(env, await req.json());
+        return kq.id ? json({ ok: true, id: kq.id }) : err(kq.error, kq.status || 400);
+      }
+      // gửi cả loạt kịch bản một lượt để đóng trang vẫn dựng tiếp các phim sau
+      if (p === '/api/am/loat' && req.method === 'POST') {
+        const d = await req.json().catch(() => ({}));
+        const items = Array.isArray(d.items) ? d.items.slice(0, 50) : [];
+        if (!items.length) return err('Danh sách kịch bản trống.');
+        const kq = await Promise.all(items.map(x => amTaoMot(env, x)));
+        return json({ ok: true, ds: kq.map(x => x.id ? { id: x.id } : { error: x.error }) });
       }
       // vẽ thử trên máy chủ, cho máy tính yếu
       if (p === '/api/am/xemthu' && req.method === 'POST') {

@@ -27,4 +27,43 @@ assert.equal(khongTen.length, 2);
 assert.equal(khongTen[1].ten, 'Phim sau');
 assert.ok(khongTen[0].ten.length > 0);
 
-console.log('OK: tachLoat và cú pháp script anime.html');
+// Gửi cả loạt lên /api/am/loat một lượt, không chờ phim trước xong mới gửi phim sau.
+const loatSrc = 'async function chayLoat(){' + html.split('async function chayLoat(){')[1].split("$('amtaoLoat')")[0];
+const worker = fs.readFileSync(path.join(__dirname, 'src', 'worker.js'), 'utf8');
+assert.ok(worker.includes("p === '/api/am/loat'"), 'worker thiếu /api/am/loat');
+assert.ok(worker.includes('Promise.all(items.map'), 'worker chưa gửi cả loạt song song');
+let db = [0, 1, 2].map(i => ({ k: 'k' + i, ten: 'P' + i, script: 'TÊN: P' + i + '\nKỂ: câu đủ dài ' + i, st: 'moi' }));
+const calls = [];
+const ctx = {
+  loatChay: 0, docLoat: () => db.map(x => ({ ...x })), luuLoat: ds => { db = ds.map(x => ({ ...x })); },
+  suaLoat: (k, f) => { const x = db.find(y => y.k === k); if (x) f(x); },
+  veLoat: () => {}, dsphim: () => {}, noi: () => {}, nghiLoat: () => Promise.resolve(),
+  api: async (p, b) => {
+    calls.push([p, b]);
+    if (p === '/api/am/loat') return { ok: true, ds: b.items.map((_, i) => ({ id: 'id' + i })) };
+    const m = p.match(/^\/api\/am\/trangthai\/(.+)$/);
+    return { state: 'xong', info: {} };
+  },
+};
+vm.createContext(ctx);
+vm.runInContext(loatSrc + '\n;globalThis.__chayLoat = chayLoat;', ctx);
+(async () => {
+  await ctx.__chayLoat();
+  const loat = calls.filter(c => c[0] === '/api/am/loat');
+  assert.equal(loat.length, 1, 'phải gửi cả loạt trong đúng 1 lần gọi');
+  assert.equal(loat[0][1].items.length, 3, 'một lần gửi đủ 3 kịch bản');
+  assert.deepEqual(db.map(x => x.id), ['id0', 'id1', 'id2']);
+  assert.ok(db.every(x => x.st === 'xong' && !x.script), 'cập nhật trạng thái xong và bỏ kịch bản khỏi máy');
+  // Máy chủ nhận kịch bản loạt: kiểm tra dữ liệu gửi lên GitHub và báo lỗi kịch bản ngắn.
+  const src = worker.match(/async function amTaoMot\(env, d\) \{[\s\S]*?\n\}/);
+  assert.ok(src, 'không tìm thấy amTaoMot trong worker.js');
+  const sent = [];
+  const ctx2 = { AM_WF: 'anime.yml', gh: (env, path, opt) => { sent.push(JSON.parse(opt.body)); return { ok: true, text: () => '' }; } };
+  vm.createContext(ctx2);
+  vm.runInContext(src[0] + '\n;globalThis.__amTaoMot = amTaoMot;', ctx2);
+  const kq = await ctx2.__amTaoMot({}, { script: 'TÊN: Thử\nKỂ: một câu đủ dài để dựng phim.', che: 'ke', nhac: 'tram_lang', giong_ke: '' });
+  assert.ok(kq.id && sent.length === 1 && sent[0].inputs.job_id === kq.id, 'không gửi được lệnh dựng lên GitHub');
+  const ngan = await ctx2.__amTaoMot({}, { script: 'ngắn' });
+  assert.ok(/quá ngắn/.test(ngan.error), 'phải từ chối kịch bản quá ngắn');
+  console.log('OK: tachLoat, gui loat mot luot va cu phap script anime.html');
+})().catch(e => { console.error(e); process.exit(1); });

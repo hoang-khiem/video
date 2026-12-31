@@ -528,14 +528,17 @@ $('amloat').oninput=()=>{clearTimeout($('amloat').h);$('amloat').h=setTimeout(xe
 const nghiLoat=ms=>new Promise(r=>setTimeout(r,ms));let loatChay=0;
 async function chayLoat(){if(loatChay)return;loatChay=1;try{
  for(;;){
-  const ds=docLoat();if(!ds.length)break;
-  const active=ds.filter(x=>x.id&&x.st!=='xong'&&x.st!=='loi');
-  if(!active.length){
-   const tiep=ds.find(x=>x.st==='moi'&&x.script);if(!tiep)break;
-   try{const d=await api('/api/am/tao',{script:tiep.script,che:tiep.che||'ke',nhac:tiep.nhac||'',giong_ke:tiep.giong_ke||''});suaLoat(tiep.k,x=>{x.id=d.id;x.st='cho';delete x.script})}
-   catch(e){suaLoat(tiep.k,x=>{x.st='loi';x.err=String(e.message||e).slice(0,180);delete x.script})}
-   veLoat(docLoat());await nghiLoat(1500);continue
+  let ds=docLoat();if(!ds.length)break;
+  const moi=ds.filter(x=>x.st==='moi'&&x.script);
+  if(moi.length){ // gửi cả loạt lên GitHub một lượt: đóng trang thì Actions vẫn dựng tiếp các phim sau
+   try{
+    const kq=await api('/api/am/loat',{items:moi.map(x=>({script:x.script,che:x.che||'ke',nhac:x.nhac||'',giong_ke:x.giong_ke||''}))});
+    const r=kq.ds||[];ds=docLoat();moi.forEach((x,i)=>{const y=ds.find(z=>z.k===x.k)||x,q=r[i]||{};if(q.id){y.id=q.id;y.st='cho'}else{y.st='loi';y.err=String(q.error||'Máy dựng không nhận lệnh.').slice(0,180)}delete y.script});
+   }catch(e){ds=docLoat();for(const x of moi){const y=ds.find(z=>z.k===x.k);if(y){y.st='loi';y.err=String(e.message||e).slice(0,180);delete y.script}}}
+   luuLoat(ds);veLoat(ds);
   }
+  const active=ds.filter(x=>x.id&&x.st!=='xong'&&x.st!=='loi');
+  if(!active.length)break;
   let coXong=0;
   for(const x of active){try{const d=await api('/api/am/trangthai/'+x.id);if(d.state==='xong'&&x.st!=='xong')coXong=1;suaLoat(x.k,y=>{if(y.st==='xong'||y.st==='loi')return;y.st=d.state==='xong'?'xong':d.state==='loi'?'loi':d.state==='dang'?'dang':'cho';y.tien=d.state==='dang'&&d.tien?d.tien:0;y.con=d.state==='dang'&&d.con_lai!=null?d.con_lai:null;y.viec=d.state==='dang'&&d.viec?d.viec:'';if(d.state==='loi')y.err=d.error||'Máy dựng báo lỗi'})}catch(e){/* mạng chập chờn, thử lại sau */}}
   const sau=docLoat();veLoat(sau);if(coXong)dsphim();
