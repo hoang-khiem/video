@@ -173,25 +173,37 @@ html[data-theme=dark] .trang-anime #amloatTt .loi{color:#fca5a5}
 .trang-anime .loatTrack i{display:block;height:100%;width:0;border-radius:inherit;background:var(--xanh);transition:width .5s ease}
 .trang-anime .loatTrack.xong i{background:#16a34a}
 .trang-anime .loatTrack.loi i{background:#dc2626}
+.trang-anime .loatTrack.dung i{background:#64748b}
 html[data-theme=dark] .trang-anime .loatTrack.xong i{background:#4ade80}
 html[data-theme=dark] .trang-anime .loatTrack.loi i{background:#f87171}
-.trang-anime .loatProg p{margin:8px 0 0;color:var(--phu);font-size:12.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+html[data-theme=dark] .trang-anime .loatTrack.dung i{background:#94a3b8}
+.trang-anime .loatProgRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.trang-anime .loatProg p{flex:1;margin:0;color:var(--phu);font-size:12.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.trang-anime #amloatDung{flex:none;min-height:32px;padding:5px 10px;border-radius:8px;border-color:rgba(220,38,38,.35);background:transparent;color:#b91c1c;font-size:12px;font-weight:600;box-shadow:none;white-space:nowrap}
+.trang-anime #amloatDung:hover:not(:disabled){border-color:#dc2626;background:rgba(220,38,38,.06)}
+.trang-anime #amloatDung svg{width:11px;height:11px;fill:currentColor;stroke:none}
+html[data-theme=dark] .trang-anime #amloatDung{color:#fca5a5;border-color:rgba(248,113,113,.35)}
+html[data-theme=dark] .trang-anime #amloatDung:hover:not(:disabled){border-color:#f87171;background:rgba(248,113,113,.08)}
 .trang-anime .loatItem{display:flex;align-items:flex-start;gap:10px;margin-top:8px;padding:11px 12px;border:1px solid var(--vien);border-radius:11px;background:var(--lab)}
 .trang-anime .loatItem:first-child{margin-top:0}
 .trang-anime .loatDot{width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:var(--vien2)}
 .trang-anime .loatItem.dang .loatDot{background:var(--xanh);box-shadow:0 0 0 3px var(--nhat);animation:loatNhip 1.8s ease-in-out infinite}
 .trang-anime .loatItem.xong .loatDot{background:#16a34a}
 .trang-anime .loatItem.loi .loatDot{background:#dc2626}
+.trang-anime .loatItem.dung .loatDot{background:#64748b}
 html[data-theme=dark] .trang-anime .loatItem.xong .loatDot{background:#4ade80}
 html[data-theme=dark] .trang-anime .loatItem.loi .loatDot{background:#f87171}
+html[data-theme=dark] .trang-anime .loatItem.dung .loatDot{background:#94a3b8}
 @keyframes loatNhip{50%{opacity:.45}}
 .trang-anime .loatItem>div{flex:1;min-width:0}
 .trang-anime .loatTen{display:block;font-size:13.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .trang-anime .loatSt{display:block;margin-top:2px;color:var(--phu);font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .trang-anime .loatItem.xong .loatSt{color:#166534;font-weight:600}
 .trang-anime .loatItem.loi .loatSt{color:#b91c1c;font-weight:600}
+.trang-anime .loatItem.dung .loatSt{color:#475569;font-weight:600}
 html[data-theme=dark] .trang-anime .loatItem.xong .loatSt{color:#86efac}
 html[data-theme=dark] .trang-anime .loatItem.loi .loatSt{color:#fca5a5}
+html[data-theme=dark] .trang-anime .loatItem.dung .loatSt{color:#cbd5e1}
 .trang-anime .loatAct2{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .trang-anime .loatAct2 .nut{min-height:32px;padding:4px 10px;border-radius:7px;background:var(--the);font-size:12px;box-shadow:none}
 .trang-anime .loatAn{display:flex;justify-content:flex-end;margin-top:10px}
@@ -308,6 +320,7 @@ html[data-theme=dark] .aidlg .ailoi{color:#fca5a5}
 .aidlg .aicomposer textarea{min-height:52px;max-height:160px;height:52px;padding:12px 14px;border-radius:14px;resize:none;font-size:14px;line-height:1.5}
 .aidlg .aicomposer .aigui{width:46px;height:46px;min-height:46px;padding:0;border-radius:14px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
 .aidlg .aicomposer .aigui .ic{width:20px;height:20px}
+.aidlg .aicomposer #aiHuy{width:auto;padding:0 14px;font-size:13px;font-weight:700}
 .aidlg .aicomposer .ainote{font-size:11px;color:var(--phu);margin:6px 2px 0}
 @media(max-width:640px){
  dialog.aidlg{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:14px}
@@ -399,7 +412,7 @@ KẾT: câu chốt"></textarea><div id=tuve hidden></div><ul id=bao></ul><button
 </div>
 <div class=loatCard>
  <div class=loatHead><h3>Tiến trình cả loạt</h3><span id=amloatDem class=loatDem hidden></span></div>
- <div id=amloatProg class=loatProg hidden><div class=loatTrack><i id=amloatBar></i></div><p id=amloatMota role=status aria-live=polite></p></div>
+ <div id=amloatProg class=loatProg hidden><div class=loatTrack><i id=amloatBar></i></div><div class=loatProgRow><p id=amloatMota role=status aria-live=polite></p><button type=button id=amloatDung hidden><svg viewBox="0 0 24 24" aria-hidden=true><rect x=6 y=6 width=12 height=12 rx=2/></svg>Dừng tạo</button></div></div>
  <div id=amloatDs><div class=loatRong><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg><b>Chưa có phim nào trong loạt</b><span>Dán kịch bản bên trái rồi bấm Tạo tất cả.</span></div></div>
 </div>
 </div>
@@ -450,8 +463,8 @@ KẾT: câu chốt"></textarea><div id=tuve hidden></div><ul id=bao></ul><button
 <textarea id=aiYtuong rows=2 maxlength=1500 aria-label="Ý tưởng câu chuyện" placeholder="Nhập ý tưởng câu chuyện..."></textarea>
 <div class=ainote>Enter để tạo kịch bản · Shift+Enter xuống dòng</div>
 </div>
-<button type=button id=aiTao class="chinh aigui" aria-label="Tạo kịch bản" title="Tạo kịch bản"><svg class=ic viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
-<button type=button id=aiHuy>Đóng</button>
+<button type=button id=aiHuy class=aigui style="background:var(--lab);color:var(--chu)" hidden aria-label="Dừng">Dừng</button>
+<button type=button id=aiTao class="chinh aigui" aria-label="Gửi ý tưởng" title="Gửi ý tưởng (Enter)"><svg class=ic viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
 </div>
 </dialog>
 <script>
@@ -736,7 +749,8 @@ async function aiStream(payload,onDelta,signal){
 function aiKhoa(dang){
  aiDang=dang;
  for(const i of ['aiYtuong','aiTheLoai','aiDai','aiVai','aiPhong','aiSuaYc','aiTao','aiDung','aiLai','aiChep','aiTiep','aiSua','aiQuayLai'])$(i).disabled=dang;
- $('aiHuy').textContent=dang?'Hủy tạo':'Đóng';
+ $('aiHuy').hidden=!dang;
+ $('aiHuy').disabled=false;
  $('aiDang').hidden=!dang;
  $('aiText').readOnly=dang;
  $('ai').classList.toggle('dang',dang);
@@ -788,15 +802,22 @@ async function chayAI(mode){
   payload.script=cu;payload.selection=cu.slice(ta.selectionStart,ta.selectionEnd);payload.yeuCau=$('aiSuaYc').value.trim();
   if(!payload.yeuCau){noi('Hãy nhập yêu cầu sửa.');$('aiSuaYc').focus();return}
  }
+ const um=$('aiUserMsg'),ut=$('aiUserText');
+ let umText='';
+ if(mode==='new')umText=idea;
+ else if(mode==='continue')umText='Tiếp tục viết nốt kịch bản này.';
+ else umText='Sửa kịch bản: '+payload.yeuCau;
+ ut.textContent=umText;um.hidden=!umText;$('aiEmpty').hidden=true;
  aiKhoa(true);aiHuyNg=false;aiHetGio=false;aiKiemCache='';clearTimeout(aiHenKt);
  const ac=new AbortController();aiAc=ac;
  ta.value='';$('aiKq').hidden=false;$('aiBao').replaceChildren();$('aiStat').replaceChildren();
  $('aiLoi').hidden=true;$('aiLoi').textContent='';$('aiDangChu').textContent='AI đang kết nối…';
+ const chat=$('aiChat');
  let full='',henVe=0,lanVe=0,idle=0,coChu=false;
  const datIdle=()=>{clearTimeout(idle);idle=setTimeout(()=>{aiHetGio=true;try{ac.abort()}catch{}},75000)};
  datIdle();
  try{
-  const veNgay=()=>{henVe=0;lanVe=performance.now();ta.value=full;ta.scrollTop=ta.scrollHeight};
+  const veNgay=()=>{henVe=0;lanVe=performance.now();ta.value=full;ta.scrollTop=ta.scrollHeight;chat.scrollTop=chat.scrollHeight};
   await aiStream(payload,t=>{
    if(t){full+=t;coChu=true}
    datIdle();
@@ -806,27 +827,30 @@ async function chayAI(mode){
   if(henVe){clearTimeout(henVe);henVe=0}
   full=aiSach(full);
   if(!full.trim())throw Error('AI không trả về nội dung, thử lại.');
-  ta.value=full;ta.scrollTop=0;
+  ta.value=full;ta.scrollTop=0;chat.scrollTop=chat.scrollHeight;
   noi(mode==='new'?'AI đã viết xong kịch bản.':mode==='continue'?'AI đã viết tiếp kịch bản.':'AI đã sửa kịch bản.');
  }catch(e){
   if(henVe){clearTimeout(henVe);henVe=0}
   full=aiSach(full);ta.value=full||cu;ta.scrollTop=ta.scrollHeight;
   let loi='';
-  if(aiHuyNg)loi='Đã hủy tạo kịch bản.';
+  if(aiHuyNg)loi='Đã dừng.';
   else if(aiHetGio)loi='AI phản hồi quá lâu, đã dừng. Bạn có thể bấm Tiếp tục viết.';
   else if(!ac.signal.aborted)loi=String(e&&e.message||e).slice(0,200);
   if(loi){noi(loi);$('aiLoi').textContent=loi;$('aiLoi').hidden=false}
  }finally{
   clearTimeout(idle);
   aiAc=null;aiKhoa(false);
-  if(ta.value.trim()){$('aiKq').hidden=false;aiCheck(ta.value)}
-  else{$('aiKq').hidden=true;ta.value=cu}
+  if(ta.value.trim()){$('aiKq').hidden=false;aiCheck(ta.value);$('aiChat').scrollTop=$('aiChat').scrollHeight}
+  else{$('aiKq').hidden=true;ta.value=cu;$('aiEmpty').hidden=false;$('aiUserMsg').hidden=true}
  }
 }
 const aiDlg=$('aiDlg'),aiMo=()=>{
  if(!$('aiYtuong').value.trim())$('aiYtuong').value=$('ytuong').value.trim();
  const d=$('dai').value;if([...$('aiDai').options].some(o=>o.value===d))$('aiDai').value=d;
- const co=$('aiText').value.trim();$('aiKq').hidden=!co;
+ const co=$('aiText').value.trim();
+ $('aiKq').hidden=!co;
+ $('aiEmpty').hidden=!!co||!$('aiUserMsg').hidden;
+ if(!co&&!$('aiUserMsg').hidden)$('aiEmpty').hidden=true;
  if(!aiDlg.open)aiDlg.showModal();
  setTimeout(()=>{
   if(!aiDang){$('aiYtuong').focus();if(co)aiCheck($('aiText').value)}
@@ -835,13 +859,15 @@ const aiDlg=$('aiDlg'),aiMo=()=>{
 $('ai').onclick=aiMo;
 $('aiDong').onclick=()=>aiDlg.close();
 aiDlg.addEventListener('close',()=>{clearTimeout(aiHenKt);if(aiDang){aiHuyNg=true;try{aiAc&&aiAc.abort()}catch{}}});
-$('aiHuy').onclick=()=>{if(aiDang){aiHuyNg=true;try{aiAc&&aiAc.abort()}catch{}}else aiDlg.close()};
+$('aiHuy').onclick=()=>{if(aiDang){aiHuyNg=true;try{aiAc&&aiAc.abort()}catch{}}};
 $('aiTao').onclick=()=>chayAI('new');
 $('aiLai').onclick=()=>chayAI('new');
 $('aiTiep').onclick=()=>chayAI('continue');
 $('aiSua').onclick=()=>chayAI('revise');
 $('aiSuaYc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chayAI('revise')}});
-$('aiQuayLai').onclick=()=>{$('aiKq').hidden=true;$('aiYtuong').focus()};
+$('aiYtuong').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chayAI('new')}});
+$('aiQuayLai').onclick=()=>{$('aiKq').hidden=true;$('aiBao').replaceChildren();$('aiStat').replaceChildren();$('aiUserMsg').hidden=true;$('aiEmpty').hidden=false;$('aiYtuong').focus()};
+document.querySelectorAll('[data-ai-goi]').forEach(b=>b.onclick=()=>{$('aiYtuong').value=b.dataset.aiGoi;$('aiYtuong').focus()});
 $('aiText').oninput=()=>{if(aiDang)return;clearTimeout(aiHenKt);aiHenKt=setTimeout(()=>aiCheck($('aiText').value),400)};
 $('aiDung').onclick=()=>{
  if(aiDang)return;
