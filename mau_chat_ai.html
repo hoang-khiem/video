@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mẫu giao diện chat AI — Codex · Gemini · Sổ tay</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0b0d10;color:#e6e9ef;font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #5b9dff;outline-offset:2px}
+
+/* ===== thanh chuyển mẫu ===== */
+.chon{height:50px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#111318;border-bottom:1px solid #22262e;color:#e6e9ef;position:relative;z-index:5}
+.chon strong{font-size:13px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+.chon nav{margin-left:auto;display:flex;gap:4px;background:#191d24;border:1px solid #262b34;padding:3px;border-radius:10px}
+.chon nav button{border:0;background:transparent;color:#9aa3b2;padding:5px 12px;border-radius:7px;font-size:12.5px;font-weight:600;transition:background .15s,color .15s}
+.chon nav button[aria-selected=true]{background:#2b313c;color:#fff}
+.chon nav button:hover:not([aria-selected=true]){color:#dbe2ee}
+
+.view{height:calc(100dvh - 50px);display:flex;min-height:0}
+.chat{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.thread{width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.msg.user{align-self:flex-end;max-width:86%}
+.msg.bot{display:flex;gap:10px;align-items:flex-start}
+.msg.bot .avatar{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:1px}
+.msg.bot .avatar::before{content:">_"}
+.msg.bot .body{flex:1;min-width:0}
+.msg.bot .body p{margin:0}
+.msg.dang .body p{animation:nhay 1s ease-in-out infinite}
+@keyframes nhay{50%{opacity:.35}}
+
+/* ===== 1. Codex — tối, thiên về lập trình ===== */
+#view-codex{background:#0c0e12;color:#e7eaf0}
+.cx-side{width:250px;flex:none;background:#11141a;border-right:1px solid #1e232c;padding:14px 10px;display:flex;flex-direction:column;gap:12px}
+.cx-brand{display:flex;align-items:center;gap:8px;padding:2px 8px;font-weight:700;font-size:14px}
+.cx-brand i{width:22px;height:22px;border-radius:6px;background:#173326;border:1px solid #2d6b4a;color:#7ee787;display:grid;place-items:center;font:700 10px/1 ui-monospace,Consolas,monospace;font-style:normal}
+.cx-moi{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid #2a303b;background:#171b22;color:#dfe5ee;font-size:12.5px;font-weight:600;text-align:left}
+.cx-moi:hover{background:#1c222c;border-color:#39414e}
+.cx-nhom{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6f7a8c;padding:6px 8px 0}
+.cx-muc{display:flex;flex-direction:column;gap:2px}
+.cx-muc button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;border:0;background:transparent;color:#b6bfcd;padding:8px 9px;border-radius:8px;font-size:12.5px;line-height:1.35}
+.cx-muc button:hover{background:#171b22}
+.cx-muc button[aria-current=true]{background:#1a2029;color:#fff}
+.cx-muc small{font-size:11px;color:#6f7a8c}
+.cx-sidefoot{margin-top:auto;display:flex;align-items:center;gap:9px;padding:8px;border-top:1px solid #1e232c;font-size:12.5px;color:#aeb7c5}
+.cx-sidefoot i{width:26px;height:26px;border-radius:50%;background:#27303c;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#cfd6e1;font-style:normal}
+.cx-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.cx-top{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid #1e232c;font-size:12.5px;color:#8d98a9;white-space:nowrap;overflow:hidden}
+.cx-top b{color:#e7eaf0;font-weight:650}
+.cx-top .cx-chip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid #262c36;border-radius:999px;font-size:11px;color:#9fb0c5;background:#12161d}
+.cx-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ade80}
+#view-codex .chat{padding:24px 20px 10px}
+.cx-top,#view-codex .thread{font-family:system-ui}
+#view-codex .thread{gap:20px}
+#view-codex .msg.user .bubble{background:#1a2029;border:1px solid #2a323e;border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:13.5px}
+#view-codex .msg.bot .avatar{background:#12241b;border:1px solid #2d6b4a;color:#7ee787;font-family:ui-monospace,Consolas,monospace}
+#view-codex .msg.bot .body{font-size:13.5px;line-height:1.65;color:#d6dde8}
+.cx-tool{margin:10px 0;border:1px solid #232a34;border-radius:10px;background:#11151b;overflow:hidden;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.cx-tool div{padding:7px 10px;color:#9fb0c5;border-bottom:1px solid #1b2129;display:flex;align-items:center;gap:8px}
+.cx-tool div::before{content:"●";color:#4ade80;font-size:8px}
+.cx-tool pre{margin:0;padding:8px 10px;color:#c9d4e3;overflow:auto}
+.cx-tool span{display:block;padding:6px 10px;border-top:1px solid #1b2129;color:#7ee787}
+.cx-diff{margin:10px 0 0;border:1px solid #232a34;border-radius:10px;background:#11151b;padding:8px 0;font:12px/1.7 ui-monospace,Consolas,monospace;overflow:auto}
+.cx-diff span{display:block;padding:0 12px;white-space:pre}
+.cx-diff .them{color:#86efac;background:rgba(34,197,94,.08)}
+.cx-diff .bo{color:#fca5a5;background:rgba(248,113,113,.07)}
+.cx-compose{flex:none;padding:8px 20px 14px}
+.cx-compose form{width:min(760px,100%);margin:0 auto;border:1px solid #2a323e;border-radius:14px;background:#11151b;padding:10px 12px 8px;transition:border-color .15s,box-shadow .15s}
+.cx-compose form:focus-within{border-color:#3d7a5a;box-shadow:0 0 0 3px rgba(74,222,128,.1)}
+.cx-compose textarea{display:block;width:100%;min-height:24px;max-height:140px;resize:none;border:0;background:transparent;padding:2px 2px;font-size:13.5px;line-height:1.5;color:#e7eaf0;outline:none}
+.cx-compose textarea::placeholder{color:#6f7a8c}
+.cx-bar{display:flex;align-items:center;gap:6px;margin-top:6px}
+.cx-bar button{border:1px solid #2a323e;background:transparent;color:#9aa6b8;border-radius:8px;min-height:28px;padding:0 9px;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.cx-bar button:hover{background:#1a2029;color:#e7eaf0}
+.cx-bar .cx-mode{background:#173326;border-color:#2d6b4a;color:#7ee787}
+.cx-bar .cx-grow{flex:1}
+.cx-bar .cx-model{border:0;color:#8d98a9;padding:0 4px;font-weight:500;font-size:11.5px}
+.cx-bar .cx-send{width:30px;height:30px;min-height:30px;padding:0;border:0;border-radius:9px;background:#4ade80;color:#08130d;justify-content:center}
+.cx-bar .cx-send:hover{background:#6ee7a0;color:#08130d}
+.cx-compose .hint{width:min(760px,100%);margin:7px auto 0;font-size:11px;color:#667182;text-align:center}
+
+/* ===== 2. Gemini — sáng, mềm, nhiều gradient ===== */
+#view-gemini{background:#fff;color:#1f1f1f}
+.gm-rail{width:68px;flex:none;border-right:1px solid #eef1f5;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0}
+.gm-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:linear-gradient(135deg,#e8f0fe,#f3e8fd,#fde8ec);color:#4c6ef5}
+.gm-rail button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#6b7280;display:grid;place-items:center;transition:background .15s,color .15s}
+.gm-rail button:hover{background:#f1f4f9;color:#1f1f1f}
+.gm-rail button[aria-current=true]{background:#e8f0fe;color:#1a73e8}
+.gm-rail button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gm-rail .gm-cuoi{margin-top:auto}
+.gm-main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(70% 45% at 50% 0%,#f4f8ff 0%,#fff 70%)}
+.gm-top{height:54px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;font-size:13px;color:#5f6368}
+.gm-top b{font-size:15px;font-weight:600;color:#1f1f1f;letter-spacing:-.01em}
+.gm-top .gm-tag{margin-left:auto;padding:4px 10px;border:1px solid #e3e8ef;border-radius:999px;font-size:11.5px;color:#5f6368;background:#fff}
+#view-gemini .chat{padding:8px 18px 10px}
+#view-gemini .thread{gap:16px}
+.gm-hero{text-align:center;padding:6px 0 8px}
+.gm-hero h1{margin:0;font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.02em;background:linear-gradient(90deg,#4285f4,#8b5cf6 50%,#d96570);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gm-hero p{margin:6px 0 10px;font-size:13px;color:#6b7280}
+.gm-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gm-chips button{border:1px solid #e5e9f0;background:#fff;color:#3c4043;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:500;box-shadow:0 1px 2px rgba(60,64,67,.05)}
+.gm-chips button:hover{background:#f6f9ff;border-color:#c9dbfb;color:#1a73e8}
+#view-gemini .msg.user .bubble{background:#eef3fb;color:#1f2937;border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:13.5px}
+#view-gemini .msg.bot .avatar{background:linear-gradient(135deg,#e8f0fe,#f3e8fd,#fde8ec);color:#4c6ef5}
+#view-gemini .msg.bot .avatar::before{content:"✦";font-size:13px}
+#view-gemini .msg.bot .body{font-size:13.5px;line-height:1.65;color:#2c2f33}
+#view-gemini .msg.bot .body p+p{margin-top:6px}
+#view-gemini .msg.bot ul{margin:6px 0 0;padding-left:18px}
+#view-gemini .msg.bot li{margin:3px 0}
+.gm-compose{flex:none;padding:6px 16px 14px}
+.gm-wrap{width:min(760px,100%);margin:0 auto}
+.gm-box{padding:1.5px;border-radius:26px;background:linear-gradient(135deg,#dbe8ff,#e9dcff,#ffe0e6);box-shadow:0 8px 26px -14px rgba(66,133,244,.35)}
+.gm-box form{border-radius:25px;background:#fff;padding:10px 12px 8px}
+.gm-box textarea{display:block;width:100%;min-height:24px;max-height:140px;resize:none;border:0;background:transparent;padding:3px 6px;font-size:14px;line-height:1.5;color:#1f1f1f;outline:none}
+.gm-box textarea::placeholder{color:#9aa0a6}
+.gm-bar{display:flex;align-items:center;gap:6px;margin-top:4px}
+.gm-bar button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#5f6368;border-radius:999px;min-height:32px;padding:0 10px;font-size:12px;font-weight:500}
+.gm-bar button:hover{background:#f1f4f9;color:#1f1f1f}
+.gm-bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gm-bar .gm-grow{flex:1}
+.gm-bar .gm-mic{width:34px;padding:0;justify-content:center}
+.gm-bar .gm-send{width:36px;height:36px;min-height:36px;padding:0;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#4285f4,#9b72cb);color:#fff;box-shadow:0 4px 12px -4px rgba(66,133,244,.5)}
+.gm-bar .gm-send:hover{filter:brightness(1.06);color:#fff}
+.gm-bar .gm-send svg{width:17px;height:17px}
+.gm-note{margin:8px 0 0;text-align:center;font-size:11px;color:#9aa0a6}
+
+/* ===== 3. Sổ tay — ấm, biên tập, có bản nháp bên cạnh ===== */
+#view-studio{background:#f4efe6;color:#2a241d}
+.st-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.st-top{height:54px;flex:none;display:flex;align-items:center;gap:10px;padding:0 22px;border-bottom:1px solid #e5dccd;background:rgba(250,247,241,.75);backdrop-filter:blur(8px);font-size:12.5px;color:#7a6d5c}
+.st-logo{width:26px;height:26px;border-radius:50%;background:#c2542c;color:#fff;display:grid;place-items:center;font:italic 700 13px/1 Georgia,serif}
+.st-top b{font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:700;color:#2a241d;letter-spacing:-.01em}
+.st-top .st-proj{padding-left:10px;border-left:1px solid #ddd2c1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-top .st-luu{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#7c8f72;white-space:nowrap}
+.st-luu::before{content:"";width:6px;height:6px;border-radius:50%;background:#7c9c6c}
+#view-studio .chat{padding:24px 22px 10px}
+#view-studio .thread{gap:20px}
+#view-studio .msg.user .bubble{background:#e7ead9;color:#33402c;border:1px solid #d6dcc4;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:13.5px}
+#view-studio .msg.bot .avatar{background:#c2542c;color:#fff;font-family:Georgia,serif;border-radius:50%}
+#view-studio .msg.bot .avatar::before{content:"S";font-size:13px}
+#view-studio .msg.bot .body{font-size:14px;line-height:1.7;color:#3a3229}
+.st-quote{margin:10px 0;padding:10px 14px;border-left:2px solid #c2542c;background:#fbf8f2;border-radius:0 10px 10px 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:14px;line-height:1.65;color:#4a3f33}
+.st-gan{margin-top:12px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#eef1e6;border:1px solid #d8dfc9;color:#566a49;font-size:11.5px;font-weight:600}
+.st-gan::before{content:"✓";font-size:10px}
+.st-compose{flex:none;padding:8px 22px 14px}
+.st-compose form{width:min(700px,100%);margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:#fbf8f2;border:1px solid #ddd2c1;border-radius:18px;padding:9px 10px 8px 14px;box-shadow:0 10px 26px -20px rgba(90,65,35,.5);transition:border-color .15s,box-shadow .15s}
+.st-compose form:focus-within{border-color:#c2542c;box-shadow:0 0 0 3px rgba(194,84,44,.12)}
+.st-compose textarea{flex:1;min-width:0;min-height:24px;max-height:140px;resize:none;border:0;background:transparent;padding:3px 0;font-size:13.5px;line-height:1.55;color:#2a241d;outline:none}
+.st-compose textarea::placeholder{color:#a39583}
+.st-compose .st-send{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#2a241d;color:#fbf8f2;display:grid;place-items:center;font-size:15px;line-height:1}
+.st-compose .st-send:hover{background:#c2542c}
+.st-compose .hint{width:min(700px,100%);margin:7px auto 0;text-align:center;font-size:11px;color:#9a8c79}
+.st-side{width:308px;flex:none;border-left:1px solid #e5dccd;background:#faf7f1;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.st-side-head{display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;font-weight:700;color:#3a3229}
+.st-side-head small{font-weight:500;color:#a39583;font-size:11px}
+.st-paper{background:#fffdf8;border:1px solid #e6dccb;border-radius:12px;padding:16px 15px;box-shadow:0 14px 30px -24px rgba(90,65,35,.55)}
+.st-kicker{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#a39583}
+.st-paper h2{margin:5px 0 12px;font:700 18px/1.25 Georgia,"Times New Roman",serif;color:#2a241d;letter-spacing:-.01em}
+.st-paper ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.st-paper li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:12px;line-height:1.5;color:#6f6250}
+.st-paper li b{display:block;color:#3a3229;font-size:11.5px;margin-bottom:1px}
+.st-paper li i{width:22px;height:22px;border-radius:50%;border:1px solid #d9cdbc;display:grid;place-items:center;font:700 10.5px/1 system-ui;color:#8c7c65;font-style:normal}
+.st-paper li.moi i{background:#fbe9e2;border-color:#edc3b3;color:#b8491f}
+.st-paper li.moi b{color:#b8491f}
+.st-side .st-mo{margin-top:auto;border:1px solid #d9cdbc;background:#fffdf8;color:#3a3229;border-radius:10px;min-height:38px;font-size:12.5px;font-weight:600}
+.st-side .st-mo:hover{background:#fff;border-color:#c2542c;color:#b8491f}
+
+@media(max-width:860px){
+ .cx-side,.gm-rail,.st-side{display:none}
+ .cx-top .cx-chip{display:none}
+ .cx-top,.gm-top,.st-top{padding:0 14px}
+ .chat,#view-codex .chat,#view-gemini .chat,#view-studio .chat{padding:16px 12px 8px}
+ .cx-compose,.gm-compose,.st-compose{padding:6px 10px 10px}
+ .gm-hero h1{font-size:24px}
+ .thread{gap:15px}
+ .msg.user{max-width:94%}
+ .chon{padding:0 8px;gap:8px}
+ .chon strong{display:none}
+ .chon nav{margin:0 auto}
+ .cx-compose .hint,.gm-note,.st-compose .hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){.msg.dang .body p{animation:none}}
+</style>
+<body>
+<header class="chon">
+ <strong>Mẫu giao diện chat AI</strong>
+ <nav role="tablist" aria-label="Kiểu giao diện">
+  <button type="button" role="tab" id="tab-codex" aria-controls="view-codex" aria-selected="true" data-tab="codex">Codex</button>
+  <button type="button" role="tab" id="tab-gemini" aria-controls="view-gemini" aria-selected="false" data-tab="gemini" tabindex="-1">Gemini</button>
+  <button type="button" role="tab" id="tab-studio" aria-controls="view-studio" aria-selected="false" data-tab="studio" tabindex="-1">Sổ tay</button>
+ </nav>
+</header>
+
+<!-- ===== 1. CODEX ===== -->
+<section class="view" id="view-codex" role="tabpanel" aria-labelledby="tab-codex" data-ten="codex">
+ <aside class="cx-side">
+  <div class="cx-brand"><i>&gt;_</i> Codex</div>
+  <button type="button" class="cx-moi">＋ Cuộc trò chuyện mới</button>
+  <span class="cx-nhom">Hôm nay</span>
+  <div class="cx-muc">
+   <button type="button" aria-current="true">Sửa lỗi stream chat bị giật<small>video-main · main</small></button>
+   <button type="button">Thêm nút dừng từng video<small>video-main · main</small></button>
+   <button type="button">Viết test cho worker AI<small>video-main · feat/ai</small></button>
+  </div>
+  <div class="cx-sidefoot"><i>K</i> Khôi · workspace video-main</div>
+ </aside>
+ <div class="cx-main">
+  <div class="cx-top"><b>Sửa lỗi stream chat bị giật</b><span>·</span><span>video-main</span><span class="cx-chip">Đã đồng bộ</span></div>
+  <div class="chat">
+   <div class="thread">
+    <div class="msg user"><div class="bubble">Sửa lỗi stream chat bị giật khi cuộn lên, vẫn giữ Enter để gửi nhé.</div></div>
+    <div class="msg bot">
+     <div class="avatar" aria-hidden="true"></div>
+     <div class="body">
+      <p>Mình kiểm tra chỗ bám đáy khi stream rồi sửa nhỏ nhất có thể.</p>
+      <div class="cx-tool">
+       <div>Đã chạy lệnh</div>
+       <pre>node web/test_ai_stream.cjs</pre>
+       <span>✓ 3 test đạt — không lỗi cú pháp</span>
+      </div>
+      <p>Nguyên nhân chính là chiều cao ô kịch bản bị reset mỗi nhịp stream và tự cuộn đè lên thao tác kéo tay:</p>
+      <div class="cx-diff" aria-label="Thay đổi mã">
+       <span class="bo">- ta.style.height = 'auto'; ta.style.height = ...,</span>
+       <span class="them">+ const h = Math.max(48, ta.scrollHeight);</span>
+       <span class="them">+ if (aiBamDay) aiCuonDay();</span>
+       <span class="them">+ chat.addEventListener('touchmove', nhảBámĐáy);</span>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="cx-compose">
+   <form class="composer">
+    <textarea rows="1" aria-label="Nhắn cho Codex" placeholder="Hỏi Codex hoặc giao việc…"></textarea>
+    <div class="cx-bar">
+     <button type="button" aria-label="Thêm tệp">＋</button>
+     <button type="button" class="cx-mode">Sửa mã</button>
+     <span class="cx-grow"></span>
+     <span class="cx-model">GPT-5.1-Codex</span>
+     <button type="submit" class="cx-send" aria-label="Gửi">↑</button>
+    </div>
+   </form>
+   <p class="hint">Codex có thể mắc lỗi. Hãy kiểm tra lại mã trước khi dùng.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ===== 2. GEMINI ===== -->
+<section class="view" id="view-gemini" role="tabpanel" aria-labelledby="tab-gemini" data-ten="gemini" hidden>
+ <aside class="gm-rail">
+  <span class="gm-mark" aria-hidden="true">✦</span>
+  <button type="button" aria-current="true" aria-label="Trò chuyện"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.4-2.7A8 8 0 1 1 21 12z"/></svg></button>
+  <button type="button" aria-label="Hình ảnh"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></button>
+  <button type="button" aria-label="Ghi chú"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h7"/></svg></button>
+  <button type="button" class="gm-cuoi" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+ </aside>
+ <div class="gm-main">
+  <div class="gm-top"><b>Gemini</b><span class="gm-tag">Bản thử nghiệm</span></div>
+  <div class="chat">
+   <div class="thread">
+    <div class="gm-hero">
+     <h1>Xin chào, Khôi</h1>
+     <p>Hôm nay mình giúp gì cho bạn?</p>
+     <div class="gm-chips">
+      <button type="button">Viết kịch bản phim ngắn</button>
+      <button type="button">Tóm tắt tài liệu</button>
+      <button type="button">Lên ý tưởng nội dung</button>
+      <button type="button">Giải thích khái niệm</button>
+     </div>
+    </div>
+    <div class="msg user"><div class="bubble">Gợi ý 3 ý tưởng phim ngắn về lòng tốt, khoảng 1 phút.</div></div>
+    <div class="msg bot">
+     <div class="avatar" aria-hidden="true"></div>
+     <div class="body">
+      <p>Dưới đây là 3 hướng kể đơn giản, dễ dựng và chạm cảm xúc:</p>
+      <ul>
+       <li><b>Chiếc ví bên đường</b> — cô gái nghèo nhặt được ví, tìm người trả lại và được đền đáp bằng một cơ hội mới.</li>
+       <li><b>Bữa cơm cuối ngày</b> — người bán hàng rong nhường phần cơm của mình cho cậu bé lạc đường.</li>
+       <li><b>Chuyến xe buýt 7 giờ</b> — một người lạ trả giúp tiền vé vì thấy cô bé luống cuống tìm ví.</li>
+      </ul>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="gm-compose">
+   <div class="gm-wrap">
+    <div class="gm-box">
+     <form class="composer">
+      <textarea rows="1" aria-label="Hỏi Gemini" placeholder="Hỏi Gemini"></textarea>
+      <div class="gm-bar">
+       <button type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm tệp</button>
+       <button type="button"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/></svg>Nghiên cứu sâu</button>
+       <span class="gm-grow"></span>
+       <button type="button" class="gm-mic" aria-label="Nhập bằng giọng nói"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></button>
+       <button type="submit" class="gm-send" aria-label="Gửi"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+     </form>
+    </div>
+    <p class="gm-note">Gemini có thể trả lời chưa chính xác, hãy kiểm tra lại thông tin quan trọng.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===== 3. SỔ TAY (tự nghĩ) ===== -->
+<section class="view" id="view-studio" role="tabpanel" aria-labelledby="tab-studio" data-ten="studio" hidden>
+ <div class="st-main">
+  <div class="st-top">
+   <span class="st-logo" aria-hidden="true">S</span>
+   <b>Sổ tay</b>
+   <span class="st-proj">Phim ngắn · Lòng tốt bên đường</span>
+   <span class="st-luu">Đã lưu</span>
+  </div>
+  <div class="chat">
+   <div class="thread">
+    <div class="msg user"><div class="bubble">Viết mở đầu cảm động hơn cho cảnh cô bé nhặt được chiếc ví.</div></div>
+    <div class="msg bot">
+     <div class="avatar" aria-hidden="true"></div>
+     <div class="body">
+      <p>Mình thêm một nhịp ngập ngừng nhỏ trước khi cô bé nhặt ví, để người xem kịp thấy hoàn cảnh của cô:</p>
+      <div class="st-quote">“Trời đổ mưa. Lan đứng nép bên gốc cây, tay vẫn ôm chồng vé số chưa bán hết. Rồi cô nhìn thấy chiếc ví da cũ nằm nghiêng bên vũng nước.”</div>
+      <p>Nhịp này nối tự nhiên sang cảnh Lan tìm giấy tờ để trả lại ví.</p>
+      <span class="st-gan">Đã cập nhật bản nháp</span>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="st-compose">
+   <form class="composer">
+    <textarea rows="1" aria-label="Nhắn cho sổ tay" placeholder="Nhắn cho sổ tay…"></textarea>
+    <button type="submit" class="st-send" aria-label="Gửi">↑</button>
+   </form>
+   <p class="hint">Enter để gửi · Shift+Enter xuống dòng · AI sẽ cập nhật bản nháp bên phải</p>
+  </div>
+ </div>
+ <aside class="st-side">
+  <div class="st-side-head"><span>Bản nháp</span><small>tự động lưu</small></div>
+  <div class="st-paper">
+   <span class="st-kicker">Phim ngắn · 1 phút</span>
+   <h2>Lòng tốt bên đường</h2>
+   <ol>
+    <li><i>1</i><span><b>Chiều mưa, gốc cây</b>Lan ôm vé số, nhìn thấy chiếc ví da cũ.</span></li>
+    <li class="moi"><i>2</i><span><b>Quán cơm nhỏ</b>Lan nhờ bà chủ mở ví tìm giấy tờ.</span></li>
+    <li><i>3</i><span><b>Bến xe chiều</b>Chú Nam nhận lại ví, cảm ơn Lan.</span></li>
+   </ol>
+  </div>
+  <button type="button" class="st-mo">Mở bản nháp</button>
+ </aside>
+</section>
+
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('[role=tab][data-tab]')];
+  const views = [...document.querySelectorAll('.view')];
+  function chon(ten, focus) {
+    tabs.forEach((t, i) => {
+      const on = t.dataset.tab === ten;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    views.forEach(v => { v.hidden = v.dataset.ten !== ten; });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => chon(t.dataset.tab));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const j = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      chon(tabs[j].dataset.tab, true);
+    });
+  });
+
+  const cauTraLoi = {
+    codex: 'Đã nhận yêu cầu. Trong bản mẫu này mình trả lời giả lập — cắm API thật vào hàm gui() là chạy được ngay.',
+    gemini: 'Mình đã ghi nhận! Đây là câu trả lời mẫu; bạn có thể thay bằng phản hồi thật từ API Gemini trong hàm gui().',
+    studio: 'Đã ghi vào sổ tay. Khi nối với AI thật, bản nháp bên phải sẽ được cập nhật theo từng câu trả lời.',
+  };
+  function taoTin(role, text) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + role;
+    if (role === 'user') {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      b.textContent = text;
+      d.append(b);
+    } else {
+      const av = document.createElement('div');
+      av.className = 'avatar';
+      av.setAttribute('aria-hidden', 'true');
+      const b = document.createElement('div');
+      b.className = 'body';
+      const p = document.createElement('p');
+      p.textContent = text;
+      b.append(p);
+      d.append(av, b);
+    }
+    return d;
+  }
+  function cuon(thread) {
+    const box = thread.closest('.chat');
+    box.scrollTop = box.scrollHeight;
+  }
+  function gui(form) {
+    const ta = form.querySelector('textarea');
+    const text = ta.value.trim();
+    if (!text) return;
+    const view = form.closest('.view');
+    const thread = view.querySelector('.thread');
+    thread.append(taoTin('user', text));
+    ta.value = '';
+    ta.style.height = '';
+    const cho = taoTin('bot', '…');
+    cho.classList.add('dang');
+    thread.append(cho);
+    cuon(thread);
+    setTimeout(() => {
+      cho.remove();
+      thread.append(taoTin('bot', cauTraLoi[view.dataset.ten]));
+      cuon(thread);
+    }, 550);
+  }
+  document.querySelectorAll('form.composer').forEach(form => {
+    const ta = form.querySelector('textarea');
+    form.addEventListener('submit', e => { e.preventDefault(); gui(form); });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+    });
+    ta.addEventListener('input', () => {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(140, ta.scrollHeight) + 'px';
+    });
+  });
+})();
+</script>
+</body>
+</html>
