@@ -65,5 +65,19 @@ const mockFetch = (make) => { globalThis.__fetch = async () => make(); };
   let nhip = 0; await aiStream({}, t => { if (!t) nhip++; }, new AbortController().signal);
   assert.ok(nhip >= 2, 'comment giữ kết nối phải báo hoạt động');
 
+  // 7. Cài đặt API token & model: có giao diện, gửi lên máy chủ và máy chủ ưu tiên giá trị trình duyệt gửi.
+  assert.ok(/id=aiCdPanel/.test(html) && /id=aiToken/.test(html) && /id=aiModel/.test(html), 'thiếu cài đặt API token/model trong modal AI');
+  assert.ok(/token:aiCd\.token,model:aiCd\.model/.test(html), 'chưa gửi token/model lên máy chủ');
+  const worker = fs.readFileSync(path.join(__dirname, 'src', 'worker.js'), 'utf8');
+  const authSrc = worker.match(/const aiAuth = \(b, env\) => \{[\s\S]*?\n\};/);
+  assert.ok(authSrc, 'worker thiếu aiAuth');
+  const wctx = { MEOAI_MODEL: 'deepseek/deepseek-v4.1-flash-1214' };
+  vm.createContext(wctx);
+  vm.runInContext(authSrc[0] + '\n;globalThis.__aiAuth = aiAuth;', wctx);
+  assert.deepEqual(wctx.__aiAuth({}, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'server', model: 'env-model', token: false });
+  assert.deepEqual(wctx.__aiAuth({ token: ' sk-abc\r\n', model: 'bad model!' }, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'sk-abc', model: 'badmodel', token: true });
+  assert.ok(worker.includes("authorization: 'Bearer ' + key"), 'worker chưa dùng token đã chọn');
+  assert.ok(!worker.includes("'Bearer ' + env.MEOAI_API_KEY"), 'worker còn dùng khóa máy chủ trực tiếp');
+
   console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng, nhịp giữ kết nối');
 })().catch(e => { console.error(e); process.exit(1); });

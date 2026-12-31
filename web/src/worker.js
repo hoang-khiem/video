@@ -146,9 +146,14 @@ async function claudeWrite(env, system, user) {
 }
 
 // ---------- AI viết kịch bản Phim Anime (API tương thích OpenAI, streaming SSE) ----------
-// Khóa chỉ nằm ở máy chủ (MEOAI_API_KEY); model đổi được bằng biến MEOAI_MODEL.
+// Mặc định khóa nằm ở máy chủ (MEOAI_API_KEY), model ở MEOAI_MODEL; trình duyệt có thể gửi token/model riêng.
 const MEOAI_BASE = 'https://api.meoai.top/v1';
 const MEOAI_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+const aiAuth = (b, env) => {
+  const token = String(b && b.token || '').replace(/\s+/g, '').slice(0, 400);
+  const model = String(b && b.model || '').replace(/[^A-Za-z0-9._:/-]/g, '').slice(0, 120);
+  return { key: token || String(env && env.MEOAI_API_KEY || ''), model: model || (env && env.MEOAI_MODEL) || MEOAI_MODEL, token: !!token };
+};
 const aiCat = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 function aiDs(v, n, m) {
   return [...new Set((Array.isArray(v) ? v : []).slice(0, m).map(x => aiCat(x, n)).filter(Boolean))];
@@ -602,9 +607,10 @@ export default {
       }
       // AI viết kịch bản (meoai, tự hợp đồng OpenAI): trả thẳng luồng SSE về trình duyệt
       if (p === '/api/am/ai' && req.method === 'POST') {
-        if (!env.MEOAI_API_KEY) return err('Chưa cấu hình khóa AI (MEOAI_API_KEY) trên máy chủ.', 503);
         let b; try { b = await req.json(); } catch (e) { return err('Dữ liệu gửi lên không hợp lệ.'); }
         if (!b || typeof b !== 'object') return err('Dữ liệu gửi lên không hợp lệ.');
+        const { key, model, token: dungToken } = aiAuth(b, env);
+        if (!key) return err('Chưa cấu hình khóa AI (MEOAI_API_KEY) trên máy chủ.', 503);
         const mode = ['new', 'continue', 'revise'].includes(b.mode) ? b.mode : 'new';
         const kieu = ['ke', 'duhoc', 'cotich'].includes(b.kieu) ? b.kieu : 'ke';
         const idea = aiCat(b.idea, 1500), script = String(b.script == null ? '' : b.script).slice(0, 30000), selection = String(b.selection == null ? '' : b.selection).slice(0, 6000);
@@ -624,7 +630,6 @@ export default {
         const onAbort = () => ac.abort();
         if (req.signal) { if (req.signal.aborted) ac.abort(); else req.signal.addEventListener('abort', onAbort, { once: true }); }
         let hetGio = false, hoatDong = Date.now(), dong = false;
-        const model = env.MEOAI_MODEL || MEOAI_MODEL;
         const body = JSON.stringify({
           model,
           messages: [{ role: 'system', content: aiSystem(opts.ctx, kieu) }, { role: 'user', content: aiUser(opts) }],
@@ -647,7 +652,7 @@ export default {
               try {
                 r = await fetch(MEOAI_BASE + '/chat/completions', {
                   method: 'POST', signal: ac.signal,
-                  headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.MEOAI_API_KEY },
+                  headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
                   body,
                 });
               } catch (e) {
@@ -669,7 +674,7 @@ export default {
               let msg = '';
               try { const t = await r.text(); try { msg = String(JSON.parse(t)?.error?.message || JSON.parse(t)?.message || ''); } catch (e2) { msg = t; } } catch (e) { /* bỏ qua */ }
               msg = msg.replace(/\s+/g, ' ').trim().slice(0, 200);
-              if (r.status === 401) await guiLoi('Khóa AI không hợp lệ hoặc đã hết hạn. Kiểm tra MEOAI_API_KEY trên máy chủ.');
+              if (r.status === 401) await guiLoi(dungToken ? 'API token không hợp lệ hoặc đã hết hạn. Kiểm tra lại trong Cài đặt AI.' : 'Khóa AI không hợp lệ hoặc đã hết hạn. Kiểm tra MEOAI_API_KEY trên máy chủ.');
               else if (r.status === 402 || r.status === 429) await guiLoi('AI đang quá tải hoặc hết lượt gọi, thử lại sau ít phút.');
               else await guiLoi('AI lỗi (' + r.status + ')' + (msg ? ': ' + msg : '') + '.');
               return;
