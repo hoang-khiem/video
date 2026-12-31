@@ -286,11 +286,12 @@ html[data-theme=dark] dialog.aidlg::backdrop{background:rgba(2,6,23,.68)}
 .aidlg #aiCdTt{font-size:11px;line-height:1.4;color:var(--phu)}
 .aidlg #aiCdXoa{min-height:30px;padding:4px 10px;font-size:11.5px;border-radius:8px;background:var(--the);box-shadow:none}
 .aidlg #aiCdXoa:hover{background:var(--the);border-color:var(--vien2)}
-.aidlg .aiset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start;flex:none;padding:12px 20px;border-bottom:1px solid var(--vien);background:var(--lab)}
-.aidlg .aiset label{display:flex;flex-direction:column;gap:5px;margin:0;min-width:0;font-size:11px;font-weight:600;color:var(--phu);letter-spacing:.01em}
-.aidlg .aiset select{width:100%;min-height:38px;margin:0;padding:6px 32px 6px 10px;font-size:12.5px;font-weight:600;border-radius:9px;border-color:var(--vien);background-color:var(--the);color:var(--chu)}
+.aidlg .aiset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:start;flex:none;padding:14px 20px 16px;border-bottom:1px solid var(--vien);background:var(--lab)}
+.aidlg .aiset label{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0;font-size:11.5px;font-weight:600;color:var(--phu);letter-spacing:.01em}
+.aidlg .aiset select{width:100%;min-height:40px;margin:0;padding:8px 36px 8px 12px;font-size:13px;font-weight:600;border-radius:10px;border-color:var(--vien);background-color:var(--the);color:var(--chu);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+html[data-theme=dark] .aidlg .aiset select{box-shadow:none}
 .aidlg .aiset select:hover{border-color:var(--vien2)}
-.aidlg .aiset select:focus{border-color:var(--xanh);box-shadow:0 0 0 3px var(--nhat)}
+.aidlg .aiset select:focus{border-color:var(--xanh);box-shadow:0 0 0 3px var(--nhat);outline:none}
 .aidlg .aichat{flex:1 1 auto;min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(ellipse 85% 55% at 50% 0%,var(--nhat),transparent 70%),linear-gradient(180deg,var(--lab) 0%,var(--the) 78%);scrollbar-width:thin;scrollbar-color:var(--vien2) transparent}
 .aidlg .aichat::-webkit-scrollbar,.aidlg #aiText::-webkit-scrollbar,.aidlg .aicomposer textarea::-webkit-scrollbar{width:10px;height:10px}
 .aidlg .aichat::-webkit-scrollbar-track,.aidlg #aiText::-webkit-scrollbar-track,.aidlg .aicomposer textarea::-webkit-scrollbar-track{background:transparent}
@@ -358,8 +359,10 @@ html[data-theme=dark] .aidlg .ailoi::before{background:rgba(248,113,113,.16);col
  .aidlg .aihead-ic{width:34px;height:34px;border-radius:10px}
  .aidlg .aicd{padding:10px 14px}
  .aidlg .aicdGrid{grid-template-columns:1fr;gap:8px}
- .aidlg .aiset{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 14px}
- .aidlg .aiset select{min-height:36px;font-size:12px}
+ .aidlg .aiset{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;padding:12px 14px 14px}
+ .aidlg .aiset label:last-child{grid-column:1/-1}
+ .aidlg .aiset label{font-size:11px;gap:5px}
+ .aidlg .aiset select{min-height:38px;padding:7px 34px 7px 10px;font-size:12px;border-radius:9px}
  .aidlg .aichat{padding:14px}
  .aidlg .aiempty{padding:14px 4px 6px}
  .aidlg .aiempty .aiempty-ic{width:46px;height:46px;margin-bottom:12px;border-radius:14px}
