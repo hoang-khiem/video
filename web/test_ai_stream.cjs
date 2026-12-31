@@ -65,19 +65,26 @@ const mockFetch = (make) => { globalThis.__fetch = async () => make(); };
   let nhip = 0; await aiStream({}, t => { if (!t) nhip++; }, new AbortController().signal);
   assert.ok(nhip >= 2, 'comment giữ kết nối phải báo hoạt động');
 
-  // 7. Cài đặt API token & model: có giao diện, gửi lên máy chủ và máy chủ ưu tiên giá trị trình duyệt gửi.
-  assert.ok(/id=aiCdPanel/.test(html) && /id=aiToken/.test(html) && /id=aiModel/.test(html), 'thiếu cài đặt API token/model trong modal AI');
-  assert.ok(/token:aiCd\.token,model:aiCd\.model/.test(html), 'chưa gửi token/model lên máy chủ');
+  // 7. Cài đặt API URL/token/model: có hộp Cài đặt riêng, gửi lên máy chủ và máy chủ ưu tiên giá trị trình duyệt gửi.
+  assert.ok(/id=cdDlg/.test(html) && /id=cdNut/.test(html) && /id=aiUrl/.test(html) && /id=aiToken/.test(html) && /id=aiModel/.test(html), 'thiếu hộp Cài đặt API URL/token/model');
+  assert.ok(!/id=aiCd[\s>]/.test(html), 'bánh răng cũ vẫn còn trong modal AI');
+  assert.ok(/url:aiCd\.url,token:aiCd\.token,model:aiCd\.model/.test(html), 'chưa gửi URL/token/model lên máy chủ');
   const worker = fs.readFileSync(path.join(__dirname, 'src', 'worker.js'), 'utf8');
-  const authSrc = worker.match(/const aiAuth = \(b, env\) => \{[\s\S]*?\n\};/);
-  assert.ok(authSrc, 'worker thiếu aiAuth');
-  const wctx = { MEOAI_MODEL: 'deepseek/deepseek-v4.1-flash-1214' };
+  const authSrc = worker.match(/const aiUrlHopLe[\s\S]*?const aiAuth = \(b, env\) => \{[\s\S]*?\n\};/);
+  assert.ok(authSrc, 'worker thiếu aiUrlHopLe/aiEndpoint/aiAuth');
+  const wctx = { URL, MEOAI_BASE: 'https://api.meoai.top/v1', MEOAI_MODEL: 'deepseek/deepseek-v4.1-flash-1214' };
   vm.createContext(wctx);
-  vm.runInContext(authSrc[0] + '\n;globalThis.__aiAuth = aiAuth;', wctx);
-  assert.deepEqual(wctx.__aiAuth({}, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'server', model: 'env-model', token: false });
-  assert.deepEqual(wctx.__aiAuth({ token: ' sk-abc\r\n', model: 'bad model!' }, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'sk-abc', model: 'badmodel', token: true });
+  vm.runInContext(authSrc[0] + '\n;globalThis.__aiAuth = aiAuth;globalThis.__aiUrlHopLe = aiUrlHopLe;globalThis.__aiEndpoint = aiEndpoint;', wctx);
+  assert.deepEqual(wctx.__aiAuth({}, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'server', model: 'env-model', token: false, base: 'https://api.meoai.top/v1', url: '' });
+  assert.deepEqual(wctx.__aiAuth({ url: ' https://example.com/v1 ', token: ' sk-abc\r\n', model: 'bad model!' }, { MEOAI_API_KEY: 'server', MEOAI_MODEL: 'env-model' }), { key: 'sk-abc', model: 'badmodel', token: true, base: 'https://example.com/v1', url: 'https://example.com/v1' });
+  assert.ok(wctx.__aiUrlHopLe('https://api.example.com/v1') && wctx.__aiUrlHopLe('http://localhost:8000/v1'));
+  assert.ok(!wctx.__aiUrlHopLe('ftp://x/v1') && !wctx.__aiUrlHopLe('https://user:pass@x/v1') && !wctx.__aiUrlHopLe('khong-phai-url'));
+  assert.strictEqual(wctx.__aiEndpoint('https://api.example.com/v1/'), 'https://api.example.com/v1/chat/completions');
+  assert.strictEqual(wctx.__aiEndpoint('https://api.example.com/v1/chat/completions/'), 'https://api.example.com/v1/chat/completions');
+  assert.ok(worker.includes('fetch(aiEndpoint(base)'), 'worker chưa dùng URL API người dùng');
+  assert.ok(worker.includes('aiUrlHopLe(urlNguoiDung)'), 'worker chưa chặn URL không hợp lệ');
   assert.ok(worker.includes("authorization: 'Bearer ' + key"), 'worker chưa dùng token đã chọn');
   assert.ok(!worker.includes("'Bearer ' + env.MEOAI_API_KEY"), 'worker còn dùng khóa máy chủ trực tiếp');
 
-  console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng, nhịp giữ kết nối');
+  console.log('OK: SSE chia nhỏ, \\r\\n, [DONE], JSON thường, lỗi HTTP/luồng, hủy giữa luồng, nhịp giữ kết nối, cài đặt API URL/token/model');
 })().catch(e => { console.error(e); process.exit(1); });

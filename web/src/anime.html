@@ -30,9 +30,9 @@ html[data-theme=dark] #vethu::before{background-image:url("data:image/svg+xml,%3
 .trang-anime #dau>div:first-child{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto}
 .trang-anime #dau>div:first-child>span:first-child{font-size:16px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .trang-anime .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--vien);border-radius:999px;background:var(--lab);color:var(--phu);font-size:11.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
-#theme{width:36px;height:36px;flex:none;border:1px solid var(--vien);border-radius:9px;background:var(--the);color:var(--phu);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:0;padding:0;box-shadow:none;transition:border-color .15s,color .15s}
-#theme:hover{border-color:var(--vien2);color:var(--chu)}
-#theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#theme,#cdNut{width:36px;height:36px;flex:none;border:1px solid var(--vien);border-radius:9px;background:var(--the);color:var(--phu);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:0;padding:0;box-shadow:none;transition:border-color .15s,color .15s}
+#theme:hover,#cdNut:hover{border-color:var(--vien2);color:var(--chu)}
+#theme svg,#cdNut svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #theme .i-trua{display:none}
 html[data-theme=dark] #theme .i-trua{display:block}
 html[data-theme=dark] #theme .i-rang{display:none}
@@ -275,17 +275,24 @@ html[data-theme=dark] dialog.aidlg::backdrop{background:rgba(2,6,23,.68)}
 .aidlg .aidong{width:34px;height:34px;min-height:0;padding:0;flex:none;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--phu);line-height:1;box-shadow:none}
 .aidlg .aidong:hover{background:var(--lab);border-color:var(--vien);color:var(--chu)}
 .aidlg .aidong .ic{width:16px;height:16px}
-.aidlg .aicdbtn[aria-expanded=true]{background:var(--nhat);border-color:var(--xvien);color:var(--xanh)}
+dialog.aidlg.cddlg{width:min(500px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 24px)}
 .aidlg .aicd{flex:none;padding:12px 20px;border-bottom:1px solid var(--vien);background:var(--lab)}
 .aidlg .aicdGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .aidlg .aicd label{display:flex;flex-direction:column;gap:5px;margin:0;font-size:11px;font-weight:600;color:var(--phu);letter-spacing:.01em}
 .aidlg .aicd input{width:100%;min-height:38px;margin:0;padding:7px 11px;font-size:12.5px;border-radius:9px;border-color:var(--vien);background:var(--the);color:var(--chu)}
 .aidlg .aicd input:hover{border-color:var(--vien2)}
-.aidlg .aicd input:focus{border-color:var(--xanh);box-shadow:0 0 0 3px var(--nhat)}
-.aidlg .aicdFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px}
-.aidlg #aiCdTt{font-size:11px;line-height:1.4;color:var(--phu)}
-.aidlg #aiCdXoa{min-height:30px;padding:4px 10px;font-size:11.5px;border-radius:8px;background:var(--the);box-shadow:none}
+.aidlg .aicd input:focus{border-color:var(--xanh);box-shadow:0 0 0 3px var(--nhat);outline:none}
+.aidlg .aicd .cdWide{grid-column:1/-1}
+.cddlg .aicd{padding:16px 20px 18px;border-bottom:0;background:var(--the)}
+.cddlg .aicdGrid{grid-template-columns:1fr;gap:12px}
+.cddlg .aicd input{min-height:40px;padding:8px 11px;font-size:13px;border-radius:10px}
+.aidlg .aicdFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.aidlg #aiCdTt{font-size:11.5px;line-height:1.4;color:var(--phu);flex:1 1 180px}
+.aidlg #aiCdXoa{min-height:32px;padding:5px 11px;font-size:12px;border-radius:8px;background:var(--the);box-shadow:none}
 .aidlg #aiCdXoa:hover{background:var(--the);border-color:var(--vien2)}
+.aidlg .cdBtns{display:flex;gap:8px;flex-wrap:wrap}
+.aidlg .cdBtns #cdLuu{min-height:32px;padding:5px 14px;font-size:12px;border-radius:8px;box-shadow:0 4px 12px -8px rgba(37,99,235,.7)}
+.aidlg .cdNote{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--phu)}
 .aidlg .aiset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:start;flex:none;padding:14px 20px 16px;border-bottom:1px solid var(--vien);background:var(--lab)}
 .aidlg .aiset label{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0;font-size:11.5px;font-weight:600;color:var(--phu);letter-spacing:.01em}
 .aidlg .aiset select{width:100%;min-height:40px;margin:0;padding:8px 36px 8px 12px;font-size:13px;font-weight:600;border-radius:10px;border-color:var(--vien);background-color:var(--the);color:var(--chu);box-shadow:0 1px 2px rgba(15,23,42,.04)}
@@ -387,7 +394,8 @@ html[data-theme=dark] .aidlg .ailoi::before{background:rgba(248,113,113,.16);col
 body{padding-bottom:84px}
 .trang-anime #dau{gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
 .trang-anime #dau>div:first-child{width:auto;flex:1 1 auto;margin-right:0;justify-content:flex-start}
-.trang-anime #theme{order:2;margin-left:auto}
+.trang-anime #theme,.trang-anime #cdNut{order:2}
+.trang-anime #theme{margin-left:auto}
 .trang-anime #buoc{order:3;width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 .trang-anime #buoc button{flex-direction:column;gap:4px;min-height:52px;padding:5px 2px;font-size:11.5px;font-weight:600;border-radius:10px;line-height:1.2;justify-content:center}
 .trang-anime #buoc button::before{display:none}
@@ -416,7 +424,7 @@ body{padding-bottom:84px}
 }</style>
 <body class=trang-anime>
 <header id=dau><div><span>Phim Anime</span><span class=badge title="Tỷ lệ khung hình dọc">9:16</span></div>
-<nav id=buoc aria-label="Các bước"><button data-b=1><b><span class=n>1</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Câu lệnh</button><button data-b=2><b><span class=n>2</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Kịch bản</button><button data-b=3><b><span class=n>3</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Xem thử</button><button data-b=4><b><span class=n>4</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Phim</button><button data-b=5 title="Tạo nhiều video tự động"><b><svg class=i-loat viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></b>Tạo loạt</button></nav><button id=theme aria-label="Đổi giao diện sáng, tối" title="Đổi giao diện sáng, tối"><svg class=i-rang viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class=i-trua viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></header>
+<nav id=buoc aria-label="Các bước"><button data-b=1><b><span class=n>1</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Câu lệnh</button><button data-b=2><b><span class=n>2</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Kịch bản</button><button data-b=3><b><span class=n>3</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Xem thử</button><button data-b=4><b><span class=n>4</span><svg class=ck viewBox="0 0 24 24"><path d="M4 12l5 5L20 7"/></svg></b>Phim</button><button data-b=5 title="Tạo nhiều video tự động"><b><svg class=i-loat viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></b>Tạo loạt</button></nav><button id=theme aria-label="Đổi giao diện sáng, tối" title="Đổi giao diện sáng, tối"><svg class=i-rang viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class=i-trua viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id=cdNut aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <main><div class=cot>
 <section data-b=1><h2><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>Bạn muốn làm phim gì?</h2><p>Cảnh và nhân vật đều do máy vẽ, bạn chỉ cần kịch bản.</p>
 <div class=loai id=loai role=group aria-label="Kiểu phim"><button data-k=ke aria-pressed=true><svg class=ic viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Một người kể<small>Chuyện đời thường. Một giọng kể, hình diễn theo từng câu.</small></button><button data-k=duhoc aria-pressed=false><svg class=ic viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 21c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14.5c2.5 0 4 2 4 4.5"/></svg>Nhiều vai nói chuyện<small>Nhân vật tự nói với nhau, mỗi người một giọng, miệng cử động theo tiếng.</small></button><button data-k=cotich aria-pressed=false><svg class=ic viewBox="0 0 24 24"><path d="M3 18h18M4 18l-1-9 5.5 4L12 5l3.5 8L21 9l-1 9z"/></svg>Truyện cổ tích<small>Có lời dẫn và nhân vật nói: Bụt, vua, công chúa, Tấm Cám…</small></button></div>
@@ -466,8 +474,7 @@ KẾT: câu chốt"></textarea><div id=tuve hidden></div><ul id=bao></ul><button
 <div class=navrow><button class=nut data-go=2><svg class=ic viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại</button><button class=nut data-go=4>Phim của bạn<svg class=ic viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></section>
 </div></main><div id=nhac_ role=status></div>
 <dialog id=aiDlg class=aidlg aria-labelledby=aiTd>
-<div class=aihead><span class=aihead-ic><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/><path d="M19 3v4M17 5h4M5 16v4M3 18h4"/></svg></span><div class=aititle><h2 id=aiTd>AI viết kịch bản</h2><p>Biến ý tưởng thành kịch bản ngay</p></div><button type=button id=aiCd class="aidong aicdbtn" aria-label="Cài đặt API token và model" title="Cài đặt API token & model" aria-expanded=false aria-controls=aiCdPanel><svg class=ic viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type=button id=aiDong class=aidong aria-label="Đóng"><svg class=ic viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div id=aiCdPanel class=aicd hidden><div class=aicdGrid><label>API token<input id=aiToken type=password maxlength=400 autocomplete=off spellcheck=false placeholder="Để trống dùng khóa máy chủ"></label><label>Model<input id=aiModel type=text maxlength=120 autocomplete=off spellcheck=false placeholder="deepseek/deepseek-v4.1-flash-1214"></label></div><div class=aicdFoot><span id=aiCdTt>Lưu trên máy này · để trống dùng cấu hình mặc định</span><button type=button id=aiCdXoa class=nho>Khôi phục mặc định</button></div></div>
+<div class=aihead><span class=aihead-ic><svg class=ic viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 2.4L12 19l-1.9-5.6L4.5 11l5.6-2.4z"/><path d="M19 3v4M17 5h4M5 16v4M3 18h4"/></svg></span><div class=aititle><h2 id=aiTd>AI viết kịch bản</h2><p>Biến ý tưởng thành kịch bản ngay</p></div><button type=button id=aiDong class=aidong aria-label="Đóng"><svg class=ic viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class=aiset>
 <label>Thể loại<select id=aiTheLoai><option>Anime</option><option>Tình cảm</option><option>Gia đình</option><option>Nhân văn</option><option>Học đường</option><option>Kinh dị</option><option>Hài hước</option><option>Đời sống</option><option>Cổ tích</option><option>Hành động</option><option>Phiêu lưu</option><option>Bí ẩn</option></select></label>
 <label>Thời lượng<select id=aiDai><option value=1>Khoảng 1 phút</option><option value=1.5>Khoảng 1 phút rưỡi</option><option value=2>Khoảng 2 phút</option><option value=3>Khoảng 3 phút</option><option value=5>Khoảng 5 phút</option></select></label>
@@ -514,6 +521,16 @@ KẾT: câu chốt"></textarea><div id=tuve hidden></div><ul id=bao></ul><button
 <button type=button id=aiHuy class=aigui style="background:var(--lab);color:var(--chu)" hidden aria-label="Dừng">Dừng</button>
 <button type=button id=aiTao class="chinh aigui" aria-label="Gửi ý tưởng" title="Gửi ý tưởng (Enter)"><svg class=ic viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
 </div>
+</dialog>
+<dialog id=cdDlg class="aidlg cddlg" aria-labelledby=cdTd>
+<div class=aihead><span class=aihead-ic><svg class=ic viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><div class=aititle><h2 id=cdTd>Cài đặt</h2><p>Kết nối AI viết kịch bản · lưu riêng trên máy này</p></div><button type=button id=cdDong class=aidong aria-label="Đóng"><svg class=ic viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class=aicd><div class=aicdGrid>
+<label class=cdWide>URL API<input id=aiUrl type=url maxlength=300 autocomplete=off spellcheck=false placeholder="https://api.meoai.top/v1"></label>
+<label class=cdWide>Model<input id=aiModel type=text maxlength=120 autocomplete=off spellcheck=false placeholder="deepseek/deepseek-v4.1-flash-1214"></label>
+<label class=cdWide>API token<input id=aiToken type=password maxlength=400 autocomplete=off spellcheck=false placeholder="Để trống dùng khóa máy chủ"></label>
+</div>
+<p class=cdNote>Để trống để dùng cấu hình mặc định của máy chủ. URL là API tương thích OpenAI (thêm <code>/chat/completions</code> tự động nếu chưa có).</p>
+<div class=aicdFoot><span id=aiCdTt>Đang dùng cấu hình mặc định của máy chủ</span><div class=cdBtns><button type=button id=aiCdXoa class=nho>Khôi phục mặc định</button><button type=button id=cdLuu class=chinh>Lưu</button></div></div></div>
 </dialog>
 <script>
 (()=>{try{document.documentElement.dataset.theme=localStorage.getItem('amtheme')==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'};const add=()=>{const d=document.documentElement,b=document.getElementById('theme');if(!b)return;b.onclick=()=>{const h=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=h;try{localStorage.setItem('amtheme',h)}catch{}};const B=document.getElementById('buoc');B&&[...B.children].forEach(x=>x.addEventListener('click',()=>{if(!matchMedia('(min-width:761px)').matches)return;const t={'1':document.querySelector('section[data-b="1"]'),'2':document.getElementById('sec2'),'3':document.querySelector('section[data-b="3"]'),'4':document.querySelector('section[data-b="4"]'),'5':document.getElementById('sec5')}[x.dataset.b];t&&t.scrollIntoView({behavior:'smooth',block:'start'})}));addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go]');if(!b||!B)return;const x=B.children[+b.dataset.go-1];x&&x.click()});addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chip');if(!c)return;const y=document.getElementById('ytuong');y.value=c.dataset.fill;y.dispatchEvent(new Event('input',{bubbles:true}))});const XT=document.getElementById('xemtruoc');XT&&XT.addEventListener('toggle',()=>{if(!XT.open||XT.dataset.ok)return;XT.dataset.ok=1;const p=document.getElementById('xt-n');p.textContent='Đang soạn…';window._lenh&&window._lenh().then(t=>p.textContent=t).catch(()=>p.textContent='Chưa soạn được, bấm đóng mở lại.')});const XC=document.getElementById('xt-copy');XC&&XC.addEventListener('click',()=>{const p=document.getElementById('xt-n');window._chep&&window._chep(p.textContent,XC)});};document.readyState==='loading'?addEventListener('DOMContentLoaded',add):add()})()
@@ -861,17 +878,17 @@ function aiCheck(t){
  if(kbCu.trim()&&kbCu.trim()!==s.trim()&&(coVe.test(s)||coVe.test(kbCu))){try{docKB(kbCu,tuy())}catch{}}
  aiKiemCache=khoa;
 }
-const aiCdDoc=()=>{try{const x=JSON.parse(nho('amai')||'{}');return {token:String(x.token||''),model:String(x.model||'')}}catch{return {token:'',model:''}}};
-function aiCdTrangThai(){const c=aiCdDoc();$('aiCdTt').textContent=c.token||c.model?`Đã lưu trên máy này · ${c.model||'model mặc định'}${c.token?' · token riêng':''}`:'Lưu trên máy này · để trống dùng cấu hình mặc định'}
-function aiCdLuu(){const token=$('aiToken').value.trim(),model=$('aiModel').value.trim();try{nho('amai',token||model?JSON.stringify({token,model}):null)}catch{}aiCdTrangThai();return {token,model}}
-(()=>{const c=aiCdDoc();$('aiToken').value=c.token;$('aiModel').value=c.model;aiCdTrangThai()})();
+const aiCdDoc=()=>{try{const x=JSON.parse(nho('amai')||'{}');return {url:String(x.url||''),token:String(x.token||''),model:String(x.model||'')}}catch{return {url:'',token:'',model:''}}};
+function aiCdTrangThai(){const c=aiCdDoc();$('aiCdTt').textContent=c.url||c.token||c.model?'Đã lưu cấu hình riêng trên máy này':'Đang dùng cấu hình mặc định của máy chủ'}
+function aiCdLuu(){const url=$('aiUrl').value.trim(),token=$('aiToken').value.trim(),model=$('aiModel').value.trim();if(url){try{const u=new URL(url);if(!/^https?:$/.test(u.protocol)||u.username||u.password)throw 0}catch{noi('URL API không hợp lệ (cần http:// hoặc https://).');const d=$('cdDlg');if(!d.open)d.showModal();$('aiUrl').focus();return null}}try{nho('amai',url||token||model?JSON.stringify({url,token,model}):null)}catch{}aiCdTrangThai();return {url,token,model}}
+(()=>{const c=aiCdDoc();$('aiUrl').value=c.url;$('aiToken').value=c.token;$('aiModel').value=c.model;aiCdTrangThai()})();
 async function chayAI(mode){
  if(aiDang)return;
  const ta=$('aiText'),cu=ta.value.trim(),idea=$('aiYtuong').value.trim(),kieu=che;
  if(mode==='new'&&idea.length<3){noi('Hãy nhập ý tưởng câu chuyện (ít nhất 3 ký tự).');$('aiYtuong').focus();return}
  if((mode==='continue'||mode==='revise')&&!cu){noi('Chưa có kịch bản để AI viết tiếp hoặc sửa.');return}
- const aiCd=aiCdLuu();
- const payload={mode,kieu,idea,theLoai:$('aiTheLoai').value,dai:+$('aiDai').value||1,soVai:$('aiVai').value,phongCach:$('aiPhong').value,ctx:aiCtx(),token:aiCd.token,model:aiCd.model};
+ const aiCd=aiCdLuu();if(!aiCd)return;
+ const payload={mode,kieu,idea,theLoai:$('aiTheLoai').value,dai:+$('aiDai').value||1,soVai:$('aiVai').value,phongCach:$('aiPhong').value,ctx:aiCtx(),url:aiCd.url,token:aiCd.token,model:aiCd.model};
  if(mode==='continue')payload.script=cu;
  if(mode==='revise'){
   payload.script=cu;payload.selection=cu.slice(ta.selectionStart,ta.selectionEnd);payload.yeuCau=$('aiSuaYc').value.trim();
@@ -933,9 +950,12 @@ const aiDlg=$('aiDlg'),aiMo=()=>{
 };
 $('ai').onclick=aiMo;
 $('aiDong').onclick=()=>aiDlg.close();
-$('aiCd').onclick=()=>{const p=$('aiCdPanel');p.hidden=!p.hidden;$('aiCd').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)$('aiToken').focus()};
-$('aiToken').onchange=aiCdLuu;$('aiModel').onchange=aiCdLuu;
-$('aiCdXoa').onclick=()=>{$('aiToken').value='';$('aiModel').value='';aiCdLuu();noi('Đã dùng cấu hình AI mặc định của máy chủ.')};
+const cdDlg=$('cdDlg');
+$('cdNut').onclick=()=>cdDlg.showModal();
+$('cdDong').onclick=()=>cdDlg.close();
+for(const id of ['aiUrl','aiToken','aiModel'])$(id).onchange=aiCdLuu;
+$('cdLuu').onclick=()=>{if(aiCdLuu()){cdDlg.close();noi('Đã lưu cài đặt AI.')}};
+$('aiCdXoa').onclick=()=>{$('aiUrl').value='';$('aiToken').value='';$('aiModel').value='';aiCdLuu();noi('Đã dùng cấu hình AI mặc định của máy chủ.')};
 aiDlg.addEventListener('close',()=>{clearTimeout(aiHenKt);if(aiDang){aiHuyNg=true;try{aiAc&&aiAc.abort()}catch{}}});
 $('aiHuy').onclick=()=>{if(aiDang){aiHuyNg=true;try{aiAc&&aiAc.abort()}catch{}}};
 $('aiTao').onclick=()=>chayAI('new');

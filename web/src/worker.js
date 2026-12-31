@@ -146,13 +146,22 @@ async function claudeWrite(env, system, user) {
 }
 
 // ---------- AI viết kịch bản Phim Anime (API tương thích OpenAI, streaming SSE) ----------
-// Mặc định khóa nằm ở máy chủ (MEOAI_API_KEY), model ở MEOAI_MODEL; trình duyệt có thể gửi token/model riêng.
+// Mặc định khóa nằm ở máy chủ (MEOAI_API_KEY), model ở MEOAI_MODEL; trình duyệt có thể gửi URL/token/model riêng.
 const MEOAI_BASE = 'https://api.meoai.top/v1';
 const MEOAI_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+const aiUrlHopLe = u => {
+  try { const x = new URL(String(u || '')); return (x.protocol === 'https:' || x.protocol === 'http:') && !x.username && !x.password; } catch (e) { return false; }
+};
+const aiEndpoint = base => {
+  const b = String(base || '').trim().replace(/\/+$/, '');
+  return /\/chat\/completions$/i.test(b) ? b : b + '/chat/completions';
+};
 const aiAuth = (b, env) => {
   const token = String(b && b.token || '').replace(/\s+/g, '').slice(0, 400);
   const model = String(b && b.model || '').replace(/[^A-Za-z0-9._:/-]/g, '').slice(0, 120);
-  return { key: token || String(env && env.MEOAI_API_KEY || ''), model: model || (env && env.MEOAI_MODEL) || MEOAI_MODEL, token: !!token };
+  const rawUrl = String(b && b.url || '').trim().slice(0, 300);
+  const base = rawUrl || String(env && env.MEOAI_BASE || MEOAI_BASE);
+  return { key: token || String(env && env.MEOAI_API_KEY || ''), model: model || (env && env.MEOAI_MODEL) || MEOAI_MODEL, token: !!token, base, url: rawUrl };
 };
 const aiCat = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 function aiDs(v, n, m) {
@@ -609,8 +618,9 @@ export default {
       if (p === '/api/am/ai' && req.method === 'POST') {
         let b; try { b = await req.json(); } catch (e) { return err('Dữ liệu gửi lên không hợp lệ.'); }
         if (!b || typeof b !== 'object') return err('Dữ liệu gửi lên không hợp lệ.');
-        const { key, model, token: dungToken } = aiAuth(b, env);
+        const { key, model, token: dungToken, base, url: urlNguoiDung } = aiAuth(b, env);
         if (!key) return err('Chưa cấu hình khóa AI (MEOAI_API_KEY) trên máy chủ.', 503);
+        if (urlNguoiDung && !aiUrlHopLe(urlNguoiDung)) return err('URL API không hợp lệ (cần http:// hoặc https://, không kèm tài khoản/mật khẩu).');
         const mode = ['new', 'continue', 'revise'].includes(b.mode) ? b.mode : 'new';
         const kieu = ['ke', 'duhoc', 'cotich'].includes(b.kieu) ? b.kieu : 'ke';
         const idea = aiCat(b.idea, 1500), script = String(b.script == null ? '' : b.script).slice(0, 30000), selection = String(b.selection == null ? '' : b.selection).slice(0, 6000);
@@ -650,7 +660,7 @@ export default {
             for (let lan = 0; lan < 2; lan++) {
               if (ac.signal.aborted) break;
               try {
-                r = await fetch(MEOAI_BASE + '/chat/completions', {
+                r = await fetch(aiEndpoint(base), {
                   method: 'POST', signal: ac.signal,
                   headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
                   body,
